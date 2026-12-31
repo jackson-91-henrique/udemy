@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page">
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('web.index') }}">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="36" height="36">
+      <span>PDF para Audiobook</span>
+    </a>
+    <nav class="site-nav" aria-label="Principal">
+      <a href="#biblioteca">Biblioteca</a>
+      <a href="{{ url_for('api.health') }}">Status da API</a>
+    </nav>
+  </header>
+
+  <section class="intro">
+    <div class="intro-text">
+      <h1>Ouça qualquer PDF como um audiobook.</h1>
+      <p>Envie um arquivo com texto selecionável, escolha a voz e ajuste a velocidade e o volume. O resultado sai em MP3, pronto para ouvir no navegador ou baixar.</p>
+    </div>
+    <svg class="wave" viewBox="0 0 384 100" aria-hidden="true" focusable="false">
+      {% for i in range(48) %}{% set h = ((i * 37) % 23) + 8 %}<rect style="--i: {{ i }}" x="{{ i * 8 }}" y="{{ 50 - h }}" width="4" height="{{ h * 2 }}" rx="2"/>{% endfor %}
+    </svg>
+  </section>
+
+  <main class="workspace">
+    <section class="panel" aria-labelledby="novo-titulo">
+      <h2 id="novo-titulo">Novo audiobook</h2>
+      <form id="conversion-form" data-max-bytes="{{ max_mb * 1048576 }}" novalidate>
+        <label class="dropzone" id="dropzone" for="pdf-input" tabindex="0">
+          <span class="dz-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>
+          </span>
+          <span class="dz-title" id="dz-title">Arraste o PDF para cá ou clique para escolher</span>
+          <span class="dz-meta" id="dz-meta">Até {{ max_mb }} MB, com texto selecionável (não imagens digitalizadas).</span>
+          <input type="file" id="pdf-input" name="file" accept="application/pdf,.pdf" hidden>
+        </label>
+
+        <div class="fields">
+          <div class="field">
+            <label for="title">Título (opcional)</label>
+            <input type="text" id="title" name="title" maxlength="120" placeholder="Ex.: Dom Casmurro">
+          </div>
+
+          <div class="field">
+            <label for="voice">Voz</label>
+            <select id="voice" name="voice_id">
+              <optgroup label="Gratuitas">
+                {% for voice in voices if voice.provider == 'gtts' %}
+                <option value="{{ voice.id }}">{{ voice.label }}</option>
+                {% endfor %}
+              </optgroup>
+              <optgroup label="Premium, com chave do Google Cloud">
+                {% for voice in voices if voice.provider == 'google' %}
+                <option value="{{ voice.id }}" {% if not voice.available %}disabled{% endif %}>{{ voice.label }}{% if not voice.available %} (indisponível sem chave){% endif %}</option>
+                {% endfor %}
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="speed" class="field-label">Velocidade <output id="speed-out" for="speed">1,00×</output></label>
+              <input type="range" id="speed" name="speed" min="{{ speed_min }}" max="{{ speed_max }}" step="0.05" value="1">
+              <div class="range-hint" aria-hidden="true"><span>Mais lenta</span><span>Mais rápida</span></div>
+            </div>
+            <div class="field">
+              <label for="volume" class="field-label">Volume <output id="volume-out" for="volume">100%</output></label>
+              <input type="range" id="volume" name="volume" min="{{ volume_min }}" max="{{ volume_max }}" step="5" value="100">
+              <div class="range-hint" aria-hidden="true"><span>Mais baixo</span><span>Mais alto</span></div>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="start_page">Página inicial</label>
+              <input type="number" id="start_page" name="start_page" min="1" inputmode="numeric" placeholder="1">
+            </div>
+            <div class="field">
+              <label for="end_page">Página final</label>
+              <input type="number" id="end_page" name="end_page" min="1" inputmode="numeric" placeholder="Última">
+            </div>
+          </div>
+          <p class="hint">Deixe as páginas em branco para converter o livro inteiro.</p>
+        </div>
+
+        <button type="submit" class="button" id="submit-btn">Converter em áudio</button>
+      </form>
+
+      <div class="progress hidden" id="progress" role="status" aria-live="polite">
+        <div class="progress-head">
+          <span id="progress-stage">Preparando</span>
+          <span id="progress-value">0%</span>
+        </div>
+        <div class="bar"><div class="bar-fill" id="progress-fill"></div></div>
+        <div class="result" id="progress-result"></div>
+      </div>
+    </section>
+
+    <section class="library-column" id="biblioteca" aria-labelledby="biblioteca-titulo">
+      <div class="library-head">
+        <h2 id="biblioteca-titulo">Sua biblioteca</h2>
+        <button class="text-button" id="refresh-btn" type="button">Atualizar</button>
+      </div>
+      <div class="library" id="library"></div>
+      <p class="empty hidden" id="library-empty">Nenhum audiobook ainda. Envie um PDF ao lado para criar o primeiro.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Vozes gratuitas pelo Google Translate. Vozes premium pelo Google Cloud, opcionais e com chave própria.</p>
+  </footer>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+{% endblock %}
