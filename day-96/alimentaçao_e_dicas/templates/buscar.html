@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% from "macros.html" import nutriscore %}
+
+{% block titulo %}Buscar{% if termo %}: {{ termo }}{% endif %}{% endblock %}
+
+{% block conteudo %}
+<section class="topo-pagina">
+  <h1>Buscar alimentos</h1>
+  <form class="busca" action="{{ url_for('web.buscar') }}" method="get" role="search" data-loading>
+    <label for="q" class="sr-only">Nome do alimento</label>
+    <input id="q" name="q" type="search" value="{{ termo }}" placeholder="Ex.: caju, banana, limão, jackfruit..." maxlength="100" required>
+    <button type="submit" class="btn btn-primario">Buscar</button>
+  </form>
+  <p class="aviso-fonte">Não encontrou? Veja a <a href="{{ url_for('web.frutas') }}">lista de frutas e legumes</a>, onde também dá para pesquisar.</p>
+</section>
+
+{% if not termo %}
+  <p class="vazio">Digite o nome de um alimento acima para começar.</p>
+{% else %}
+
+  {% if natural %}
+    <section class="bloco-resultado" aria-labelledby="titulo-natural">
+      <h2 id="titulo-natural">
+        Alimentos in natura
+        {% if natural.alimento %}<small>{{ natural.alimento.nome }}</small>{% else %}<small>busca livre</small>{% endif %}
+      </h2>
+      {% if natural.alimento %}
+        <p class="aviso-fonte">Nomes e categorias vêm da base norte-americana USDA, em inglês. Os valores são por 100 g.</p>
+      {% else %}
+        <p class="aviso-fonte">Esta busca vai direto à base norte-americana USDA, em inglês. Se o resultado não for o que procura, tente o nome em inglês (ex.: jackfruit, cashew apple).</p>
+      {% endif %}
+
+      {% if natural.resultado and natural.resultado.produtos %}
+        <div class="grade-produtos">
+          {% for produto in natural.resultado.produtos %}
+            <a class="cartao produto" href="{{ url_produto(produto) }}">
+              <div class="produto-imagem">
+                <img
+                  src="{% if produto.grupo %}{{ url_for('web.foto', slug=produto.grupo) }}{% else %}{{ url_for('static', filename='img/sem-imagem.svg') }}{% endif %}"
+                  alt="Foto de {{ produto.nome }}"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/sem-imagem.svg') }}';">
+              </div>
+              <div class="produto-corpo">
+                <div class="produto-topo"><span class="selo-natural">In natura</span></div>
+                <h3>{{ produto.nome }}</h3>
+                <p class="energia">{{ produto.energia_100g }} <small>por 100 g</small></p>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% elif natural.resultado %}
+        <p class="vazio">Nenhum alimento in natura encontrado na base USDA para este nome.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% if erro_natural %}
+    <div class="alerta alerta-aviso" role="status">Não foi possível buscar os alimentos in natura agora. {{ erro_natural }}</div>
+  {% endif %}
+
+  {% if erro %}
+    <div class="alerta alerta-erro" role="alert">{{ erro }}</div>
+
+  {% elif resultado and resultado.produtos %}
+    <section class="bloco-resultado" aria-labelledby="titulo-industrializados">
+      <h2 id="titulo-industrializados">{% if natural %}Produtos industrializados{% else %}Resultados{% endif %}</h2>
+      <p class="resumo">
+        {{ resultado.total }} resultado(s) para <strong>{{ termo }}</strong>
+        · página {{ resultado.pagina }} de {{ resultado.paginas }}
+      </p>
+      {% if resultado.fora_do_pais %}
+        <p class="aviso-fonte">Não encontramos produtos vendidos no Brasil com este nome. Mostrando produtos de outros países.</p>
+      {% endif %}
+
+      <div class="grade-produtos">
+        {% for produto in resultado.produtos %}
+          <a class="cartao produto" href="{{ url_produto(produto) }}">
+            <div class="produto-imagem">
+              <img
+                src="{{ produto.imagem_miniatura or url_for('static', filename='img/sem-imagem.svg') }}"
+                alt="Foto de {{ produto.nome }}"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/sem-imagem.svg') }}';">
+            </div>
+            <div class="produto-corpo">
+              <div class="produto-topo">{{ nutriscore(produto.nutriscore) }}</div>
+              <h3>{{ produto.nome }}</h3>
+              {% if produto.marcas %}<p class="marca-texto">{{ produto.marcas }}</p>{% endif %}
+              <p class="energia">{{ produto.energia_100g }} <small>por 100 g</small></p>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+
+      {% if resultado.paginas > 1 %}
+        <nav class="paginacao" aria-label="Paginação">
+          {% if pagina > 1 %}
+            <a class="btn btn-secundario" href="{{ url_for('web.buscar', q=termo, pagina=pagina - 1) }}">← Anterior</a>
+          {% endif %}
+          {% if pagina < resultado.paginas %}
+            <a class="btn btn-secundario" href="{{ url_for('web.buscar', q=termo, pagina=pagina + 1) }}">Próxima →</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    </section>
+
+  {% elif resultado %}
+    <p class="vazio">
+      {% if natural %}
+        Nenhum produto industrializado encontrado para <strong>{{ termo }}</strong>.
+      {% else %}
+        Nenhum alimento encontrado para <strong>{{ termo }}</strong>. Tente outro nome.
+      {% endif %}
+    </p>
+
+  {% elif not natural %}
+    <p class="vazio">Nenhum alimento encontrado para <strong>{{ termo }}</strong>. Tente outro nome.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{# Pequenos blocos reutilizados em várias páginas #}
+
+{% macro nutriscore(letra) -%}
+  {% if letra %}
+    <span class="nutriscore nutriscore-{{ letra }}" title="Nutri-Score {{ letra | upper }}">{{ letra | upper }}</span>
+  {% endif %}
+{%- endmacro %}

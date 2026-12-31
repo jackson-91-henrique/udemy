@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block titulo %}Início{% endblock %}
+
+{% block conteudo %}
+<section class="hero">
+  <div class="hero-texto">
+    <span class="selo">Nutrição com informação de qualidade</span>
+    <h1>Descubra o que está no seu prato</h1>
+    <p>Pesquise alimentos, veja as informações nutricionais por 100 g e receba tudo por e-mail ou baixe em PDF.</p>
+
+    <form class="busca" action="{{ url_for('web.buscar') }}" method="get" role="search" data-loading>
+      <label for="q" class="sr-only">Nome do alimento</label>
+      <input id="q" name="q" type="search" placeholder="Ex.: banana, aveia, iogurte natural" maxlength="100" required>
+      <button type="submit" class="btn btn-primario">Buscar</button>
+    </form>
+
+    <div class="sugestoes">
+      <span>Experimente:</span>
+      {% for termo in ['banana', 'limão', 'aveia', 'iogurte natural', 'feijão'] %}
+        <a href="{{ url_for('web.buscar', q=termo) }}">{{ termo }}</a>
+      {% endfor %}
+    </div>
+    <p class="atalho"><a href="{{ url_for('web.frutas') }}">Ver lista de frutas, legumes e outros alimentos in natura →</a></p>
+  </div>
+
+  <div class="hero-imagem">
+    <img src="{{ url_for('static', filename='img/hero.svg') }}" alt="Ilustração de frutas, legumes e um prato saudável" width="520" height="420">
+  </div>
+</section>
+
+<section class="passos" aria-label="Como funciona">
+  <article class="cartao">
+    <span class="numero">1</span>
+    <h2>Pesquise</h2>
+    <p>Digite o nome de um alimento. Frutas e legumes aparecem primeiro, com dados da base USDA. Produtos prontos vêm depois, com foto e Nutri-Score.</p>
+  </article>
+  <article class="cartao">
+    <span class="numero">2</span>
+    <h2>Confira</h2>
+    <p>Abra o produto para ver a tabela nutricional por 100 g e os ingredientes.</p>
+  </article>
+  <article class="cartao">
+    <span class="numero">3</span>
+    <h2>Leve com você</h2>
+    <p>Baixe o PDF ou envie as informações para o seu e-mail.</p>
+  </article>
+</section>
+
+<section id="dicas" class="dicas">
+  <h2>Dicas para uma alimentação equilibrada</h2>
+  <p class="dicas-subtitulo">Dicas gerais. Para orientações individuais, consulte um nutricionista.</p>
+  <div class="grade-dicas">
+    {% for dica in dicas %}
+      <article class="cartao dica">
+        <span class="dica-icone" aria-hidden="true">{{ dica.icone }}</span>
+        <h3>{{ dica.titulo }}</h3>
+        <p>{{ dica.texto }}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

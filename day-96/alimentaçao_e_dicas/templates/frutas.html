@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block titulo %}Frutas e legumes{% endblock %}
+
+{% block conteudo %}
+<section class="topo-pagina">
+  <h1>Frutas, legumes e outros alimentos in natura</h1>
+  <p class="resumo">
+    Alimentos sem embalagem, como os da feira e do mercado. Escolha um item para ver a tabela
+    nutricional por 100 g e a parte para diabetes. Os dados vêm da base norte-americana USDA, em inglês.
+  </p>
+
+  <form class="busca" action="{{ url_for('web.buscar') }}" method="get" role="search" data-filtro-form>
+    <label for="filtro-frutas" class="sr-only">Buscar fruta ou alimento</label>
+    <input id="filtro-frutas" name="q" type="search" data-filtro-lista placeholder="Ex.: caju, graviola, jackfruit..." maxlength="100" autocomplete="off">
+    <button type="submit" class="btn btn-primario">Pesquisar na base</button>
+  </form>
+  <p class="aviso-fonte" data-sem-resultado hidden>
+    Não está na lista. Clique em "Pesquisar na base" para procurar qualquer fruta.
+    O nome em inglês também funciona (ex.: jackfruit, starfruit).
+  </p>
+</section>
+
+<div class="lista-categorias">
+  {% for categoria, alimentos in categorias %}
+    <section class="bloco" data-categoria>
+      <h2>{{ categoria }}</h2>
+      <ul class="grade-frutas">
+        {% for alimento in alimentos %}
+          <li class="cartao-fruta" data-item data-nome="{{ alimento.nome }}">
+            <a href="{{ url_for('web.buscar', q=alimento.nome) }}">
+              <img
+                src="{{ url_for('web.foto', slug=alimento.slug) }}"
+                alt="Foto de {{ alimento.nome }}"
+                width="240"
+                height="180"
+                loading="lazy">
+              <span>{{ alimento.nome }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

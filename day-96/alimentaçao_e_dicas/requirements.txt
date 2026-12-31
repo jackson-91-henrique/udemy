@@ -1,0 +1,10 @@
+# Dependências de execução.
+# Nome no pip  ->  nome ao importar no Python:
+#   Flask         -> flask
+#   requests      -> requests
+#   reportlab     -> reportlab
+#   python-dotenv -> dotenv   (atenção: o pacote se chama python-dotenv, mas importa-se "dotenv")
+Flask>=3.0,<4.0
+requests>=2.31,<3.0
+reportlab>=4.0,<5.0
+python-dotenv>=1.0,<2.0

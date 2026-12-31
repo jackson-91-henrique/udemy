@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Pesquise alimentos, veja as informações nutricionais e receba tudo por e-mail ou em PDF.">
+  <title>{% block titulo %}{% endblock %} · Alimentação e dicas</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="cabecalho">
+    <div class="container barra">
+      <a class="marca" href="{{ url_for('web.index') }}">
+        <img src="{{ url_for('static', filename='favicon/favicon.svg') }}" alt="" width="32" height="32">
+        <span>Alimentação e dicas</span>
+      </a>
+      <button class="menu-botao" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu-principal">Menu</button>
+      <nav id="menu-principal" class="menu" data-menu aria-label="Principal">
+        <a href="{{ url_for('web.index') }}" class="{% if request.endpoint == 'web.index' %}ativo{% endif %}">Início</a>
+        <a href="{{ url_for('web.buscar') }}" class="{% if request.endpoint == 'web.buscar' %}ativo{% endif %}">Buscar alimentos</a>
+        <a href="{{ url_for('web.frutas') }}" class="{% if request.endpoint == 'web.frutas' %}ativo{% endif %}">Frutas e legumes</a>
+        <a href="{{ url_for('web.index') }}#dicas">Dicas</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="container">
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for categoria, texto in mensagens %}
+        <div class="alerta alerta-{{ categoria }}" role="status">{{ texto }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    <div class="container">
+      <p>© {{ ano_atual }} Alimentação e dicas · Projeto de estudo</p>
+      <p>Dados nutricionais: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (licença ODbL) para produtos industrializados e <a href="https://fdc.nal.usda.gov" target="_blank" rel="noopener">USDA FoodData Central</a> para alimentos in natura.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block conteudo %}
+<section class="erro">
+  <h1>{{ titulo }}</h1>
+  <p>{{ mensagem }}</p>
+  <a class="btn btn-primario" href="{{ url_for('web.index') }}">Voltar para o início</a>
+</section>
+{% endblock %}

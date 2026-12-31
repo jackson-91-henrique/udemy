@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% from "macros.html" import nutriscore %}
+
+{% block titulo %}{{ produto.nome }}{% endblock %}
+
+{% block conteudo %}
+<nav class="migalhas" aria-label="Você está em">
+  <a href="{{ url_for('web.index') }}">Início</a> /
+  {% if produto.fonte == 'usda' %}
+    <a href="{{ url_for('web.frutas') }}">Frutas e legumes</a> /
+  {% else %}
+    <a href="{{ url_for('web.buscar') }}">Buscar</a> /
+  {% endif %}
+  <span>{{ produto.nome }}</span>
+</nav>
+
+<article class="detalhe">
+  <figure class="detalhe-imagem">
+    <img
+      src="{{ foto.src }}"
+      alt="Foto de {{ produto.nome }}"
+      onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/sem-imagem.svg') }}';">
+    {% if foto.credito %}
+      <figcaption class="credito-foto">
+        Foto: {% if foto.credito.autor %}{{ foto.credito.autor }} · {% endif %}{{ foto.credito.licenca or 'licença livre' }} ·
+        <a href="{{ foto.credito.pagina }}" target="_blank" rel="noopener">Wikimedia Commons</a>
+      </figcaption>
+    {% endif %}
+  </figure>
+
+  <div class="detalhe-info">
+    <div class="produto-topo">
+      {% if produto.fonte == 'usda' %}
+        <span class="selo-natural">In natura</span>
+      {% else %}
+        {{ nutriscore(produto.nutriscore) }}
+      {% endif %}
+    </div>
+    <h1>{{ produto.nome }}</h1>
+
+    <ul class="metadados">
+      {% if produto.fonte == 'usda' %}
+        <li><strong>Base de dados:</strong> USDA FoodData Central (nomes em inglês)</li>
+        <li><strong>Número FDC:</strong> {{ produto.codigo }}</li>
+      {% else %}
+        {% if produto.marcas %}<li><strong>Marca:</strong> {{ produto.marcas }}</li>{% endif %}
+        {% if produto.quantidade %}<li><strong>Quantidade:</strong> {{ produto.quantidade }}</li>{% endif %}
+        <li><strong>Código de barras:</strong> {{ produto.codigo }}</li>
+      {% endif %}
+    </ul>
+
+    <div class="acoes">
+      <a class="btn btn-primario" href="{{ url_pdf(produto, porcao) }}">Baixar PDF</a>
+    </div>
+
+    <form class="form-email" action="{{ url_email(produto) }}" method="post" data-loading>
+      <h2>Receber por e-mail</h2>
+      <p>Enviamos a tabela nutricional, a parte para diabetes e o PDF para o endereço informado.</p>
+      <input type="hidden" name="porcao" value="{{ porcao_campo }}">
+      {% if produto.grupo %}<input type="hidden" name="grupo" value="{{ produto.grupo }}">{% endif %}
+      <div class="campo-linha">
+        <label for="email" class="sr-only">Seu e-mail</label>
+        <input id="email" name="email" type="email" placeholder="seu@email.com" required maxlength="254" autocomplete="email">
+        <button class="btn btn-primario" type="submit">Enviar</button>
+      </div>
+    </form>
+  </div>
+</article>
+
+<section class="bloco bloco-saude" id="nutricao" aria-labelledby="titulo-nutricao">
+  <h2 id="titulo-nutricao">Informações nutricionais <small>por 100 g e na porção</small></h2>
+
+  <div class="bloco-diabetes">
+    <h3>Para quem tem diabetes</h3>
+    <p>Digite o tamanho da porção que você vai comer. A tabela mostra os valores nessa porção, os carboidratos e a classificação de açúcar, sal e gordura saturada.</p>
+
+    <form class="porcao-form" method="get" action="{{ url_produto(produto) }}">
+      <label for="porcao">Tamanho da porção (g)</label>
+      <input id="porcao" name="porcao" type="number" min="1" max="1000" step="any" value="{{ porcao_campo }}" required>
+      <button class="btn btn-primario" type="submit">Calcular</button>
+    </form>
+
+    {% if carbo %}
+      <p class="resumo-carbo">
+        Nesta porção de <strong>{{ texto_porcao }}</strong> há <strong>{{ carbo.na_porcao }}</strong> de carboidratos,
+        cerca de <strong>{{ carbo.porcoes }}</strong> porções de carboidrato (1 porção = {{ carbo.por_porcao }} g).
+      </p>
+    {% else %}
+      <p class="aviso-fonte">Este produto não informa carboidratos, então não é possível calcular a porção.</p>
+    {% endif %}
+  </div>
+
+  <div class="tabela-wrapper">
+    <table class="tabela-nutricional tabela-saude">
+      <thead>
+        <tr>
+          <th scope="col">Nutriente</th>
+          <th scope="col">Por 100 g</th>
+          <th scope="col">Na porção ({{ texto_porcao }})</th>
+          <th scope="col">Classificação</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for linha in tabela %}
+          <tr{% if linha.destaque %} class="destaque"{% endif %}>
+            <th scope="row">{{ linha.rotulo }}</th>
+            <td>{{ linha.por_100 }}</td>
+            <td>{{ linha.na_porcao }}</td>
+            <td>
+              {% if linha.classe %}
+                <span class="classe classe-{{ linha.classe }}">{{ linha.classificacao }}</span>
+              {% else %}
+                —
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <ul class="legenda">
+    <li><span class="classe classe-baixo">Baixo</span> açúcar até 5 g, sal até 0,3 g (120 mg de sódio) ou gordura saturada até 1,5 g por 100 g.</li>
+    <li><span class="classe classe-medio">Médio</span> valores entre os limites de baixo e alto.</li>
+    <li><span class="classe classe-alto">Alto</span> açúcar a partir de 15 g, sal a partir de 1,5 g (600 mg de sódio) ou gordura saturada a partir de 6 g por 100 g.</li>
+    <li><span class="classe classe-bom">Fonte / rico em fibras</span> fibras a partir de 3 g (fonte) ou 6 g (rico) por 100 g.</li>
+  </ul>
+  <p class="nota">As classificações seguem os limites da rotulagem brasileira (ANVISA) e valem para 100 g. A base não informa o índice glicêmico, por isso ele não aparece aqui.</p>
+  <p class="aviso-saude">Estas informações ajudam a organizar a alimentação, mas não substituem a orientação de médico, nutricionista ou equipe de saúde. Não use estes números para decidir doses de insulina ou de outros remédios sem orientação profissional.</p>
+</section>
+
+<section class="bloco">
+  <h2>Ingredientes</h2>
+  <p>{{ produto.ingredientes or 'Ingredientes não informados para este produto.' }}</p>
+</section>
+
+{% if produto.categorias %}
+<section class="bloco">
+  <h2>Categorias{% if produto.fonte == 'usda' %} <small>(nome na base USDA)</small>{% endif %}</h2>
+  <p>{{ produto.categorias }}</p>
+</section>
+{% endif %}
+{% endblock %}
