@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% from "macros.html" import estrelas %}
+
+{% block titulo %}Início{% endblock %}
+
+{% block conteudo %}
+<section class="hero">
+  <div class="hero-texto">
+    <h1>Transforme o catálogo de livros em uma planilha.</h1>
+    <p class="lead">
+      O Scraper lê o catálogo de livros, organiza título, preço, avaliação e categoria,
+      e salva tudo em um arquivo CSV que abre direto no Excel.
+    </p>
+  </div>
+
+  <form id="form-raspagem" class="ficha" novalidate>
+    <h2>Nova raspagem</h2>
+    <label for="max-livros">Quantidade de livros</label>
+    <select id="max-livros" name="max_livros">
+      <option value="50">50 livros</option>
+      <option value="100" selected>100 livros</option>
+      <option value="200">200 livros</option>
+      <option value="1000">Catálogo completo (cerca de 1000)</option>
+    </select>
+    <button id="btn-raspar" class="btn btn-primary btn-bloco" type="submit">Raspar catálogo</button>
+    <p class="ajuda">Para o catálogo completo, a coleta pode levar até 2 minutos.</p>
+    <p id="status-raspagem" class="status" role="status" aria-live="polite" hidden></p>
+    <noscript><p class="status status-erro">Ative o JavaScript para raspar pelo site.</p></noscript>
+  </form>
+</section>
+
+<div id="overlay-raspagem" class="overlay" hidden>
+  <div class="spinner" aria-hidden="true"></div>
+  <p>Raspando o catálogo. Não feche esta página.</p>
+</div>
+
+{% if arquivo %}
+<p class="meta">
+  Base atual: <code>{{ arquivo.name }}</code>.
+  <a href="{{ url_for('api.baixar_exportacao', nome=arquivo.name) }}">Baixar CSV</a>
+</p>
+
+<section class="ledger" aria-label="Resumo dos dados">
+  <div>
+    <span class="ledger-valor">{{ stats.total_livros }}</span>
+    <span class="ledger-rotulo">livros coletados</span>
+  </div>
+  <div>
+    <span class="ledger-valor">£ {{ stats.preco_medio|decimal }}</span>
+    <span class="ledger-rotulo">preço médio</span>
+  </div>
+  <div>
+    <span class="ledger-valor">{{ stats.avaliacao_media|decimal(1) }}</span>
+    <span class="ledger-rotulo">avaliação média, de 5</span>
+  </div>
+  <div>
+    <span class="ledger-valor">{{ stats.total_categorias }}</span>
+    <span class="ledger-rotulo">categorias</span>
+  </div>
+</section>
+
+{% set maior_categoria = stats.top_categorias[0][1] if stats.top_categorias else 1 %}
+{% set total_notas = stats.total_livros or 1 %}
+<section class="secao graficos">
+  <div>
+    <h2>Categorias com mais livros</h2>
+    {% for nome, quantidade in stats.top_categorias %}
+    <div class="barra">
+      <span class="barra-rotulo" title="{{ nome }}">{{ nome }}</span>
+      <div class="barra-trilho" aria-hidden="true">
+        <div class="barra-preenchimento" style="width: {{ (quantidade / maior_categoria * 100)|round(1) }}%"></div>
+      </div>
+      <span class="barra-valor">{{ quantidade }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div>
+    <h2>Distribuição das avaliações</h2>
+    {% for estrelas in [5, 4, 3, 2, 1] %}
+    <div class="barra">
+      <span class="barra-rotulo">{{ estrelas }} estrelas</span>
+      <div class="barra-trilho" aria-hidden="true">
+        <div class="barra-preenchimento" style="width: {{ (stats.distribuicao_avaliacao[estrelas] / total_notas * 100)|round(1) }}%"></div>
+      </div>
+      <span class="barra-valor">{{ stats.distribuicao_avaliacao[estrelas] }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="secao">
+  <div class="secao-cabecalho">
+    <h2>Melhores avaliados</h2>
+    <a class="link-secao" href="{{ url_for('web.livros', ordenar='avaliacao_desc') }}">Ver todos os livros</a>
+  </div>
+  <ol class="ranking">
+    {% for livro in destaques %}
+    <li class="ranking-item">
+      <span class="ranking-posicao" aria-hidden="true">{{ loop.index }}</span>
+      <img class="ranking-capa" src="{{ livro.url_capa }}" alt="" width="48" height="64" loading="lazy"
+           data-fallback="{{ url_for('static', filename='fotos/capa-padrao.svg') }}"
+           onerror="this.onerror=null; this.src=this.dataset.fallback;">
+      <div class="ranking-info">
+        <p class="ranking-titulo"><a href="{{ livro.url_produto }}" target="_blank" rel="noopener">{{ livro.titulo }}</a></p>
+        <p class="ranking-categoria">{{ livro.categoria }}</p>
+        {{ estrelas(livro.avaliacao_estrelas) }}
+      </div>
+      <span class="ranking-preco">£ {{ livro.preco_libras|decimal }}</span>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% else %}
+<section class="secao vazio">
+  <h2>Ainda não há dados</h2>
+  <p>Escolha a quantidade de livros no painel acima e clique em <strong>Raspar catálogo</strong>.
+     Os resultados aparecem aqui assim que a coleta terminar.</p>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "macros.html" import linha_livro %}
+
+{% block titulo %}Catálogo{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho-pagina">
+  <div>
+    <h1>Catálogo</h1>
+    <p>{{ total }} livros na base{% if arquivo %}, {{ total_filtrados }} com os filtros atuais{% endif %}.</p>
+  </div>
+</header>
+
+<form class="filtros" method="get" action="{{ url_for('web.livros') }}" role="search">
+  <div class="campo">
+    <label for="busca">Buscar pelo título</label>
+    <input id="busca" name="busca" type="search" value="{{ filtros.busca }}" placeholder="Digite parte do título">
+  </div>
+  <div class="campo">
+    <label for="categoria">Categoria</label>
+    <select id="categoria" name="categoria" data-auto-submit>
+      <option value="">Todas</option>
+      {% for nome in categorias %}
+      <option value="{{ nome }}"{% if nome == filtros.categoria %} selected{% endif %}>{{ nome }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="campo">
+    <label for="ordenar">Ordenar por</label>
+    <select id="ordenar" name="ordenar" data-auto-submit>
+      {% for valor, rotulo in opcoes_ordenacao %}
+      <option value="{{ valor }}"{% if valor == filtros.ordenar %} selected{% endif %}>{{ rotulo }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="btn btn-primary" type="submit">Aplicar</button>
+</form>
+
+{% if not arquivo %}
+<section class="vazio">
+  <h2>Nenhum dado disponível</h2>
+  <p>Faça a primeira raspagem na <a href="{{ url_for('web.inicio') }}">página inicial</a> para ver os livros aqui.</p>
+</section>
+{% elif livros %}
+<div class="lista-livros">
+  {% for livro in livros %}
+    {{ linha_livro(livro) }}
+  {% endfor %}
+</div>
+
+{% if paginacao.total_paginas > 1 %}
+<nav class="paginacao" aria-label="Paginação">
+  {% if paginacao.tem_anterior %}
+  <a class="btn btn-sm" href="{{ url_for('web.livros', busca=filtros.busca, categoria=filtros.categoria, ordenar=filtros.ordenar, pagina=paginacao.pagina - 1) }}">Página anterior</a>
+  {% else %}
+  <span></span>
+  {% endif %}
+  <span>Página {{ paginacao.pagina }} de {{ paginacao.total_paginas }}</span>
+  {% if paginacao.tem_proximo %}
+  <a class="btn btn-sm" href="{{ url_for('web.livros', busca=filtros.busca, categoria=filtros.categoria, ordenar=filtros.ordenar, pagina=paginacao.pagina + 1) }}">Próxima página</a>
+  {% else %}
+  <span></span>
+  {% endif %}
+</nav>
+{% endif %}
+{% else %}
+<section class="vazio">
+  <h2>Nenhum livro com esses filtros</h2>
+  <p>Tente outro termo de busca ou escolha <strong>Todas</strong> na categoria.</p>
+</section>
+{% endif %}
+{% endblock %}

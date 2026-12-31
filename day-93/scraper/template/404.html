@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block titulo %}Página não encontrada{% endblock %}
+
+{% block conteudo %}
+<section class="vazio erro-404">
+  <p class="codigo-erro">404</p>
+  <h1>Página não encontrada</h1>
+  <p>O endereço digitado não existe ou foi movido.</p>
+  <a class="btn btn-primary" href="{{ url_for('web.inicio') }}">Voltar para o início</a>
+</section>
+{% endblock %}

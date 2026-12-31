@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Colete dados do catálogo de livros, explore-os e exporte em CSV.">
+  <title>{% block titulo %}Início{% endblock %} | Scraper</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon/favicon.svg') }}">
+
+  <script>
+    // Aplica o tema salvo antes da primeira pintura, evitando piscar a tela.
+    (function () {
+      try {
+        var salvo = localStorage.getItem("scraper-tema");
+        var preferido = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", salvo || preferido);
+      } catch (erro) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="marca" href="{{ url_for('web.inicio') }}">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="34" height="34">
+        <span>Scraper</span>
+      </a>
+
+      <nav id="menu-principal" class="menu" aria-label="Principal">
+        <a class="link{% if request.endpoint == 'web.inicio' %} ativo{% endif %}" href="{{ url_for('web.inicio') }}">Início</a>
+        <a class="link{% if request.endpoint == 'web.livros' %} ativo{% endif %}" href="{{ url_for('web.livros') }}">Catálogo</a>
+        <a class="link{% if request.endpoint == 'web.exportacoes' %} ativo{% endif %}" href="{{ url_for('web.exportacoes') }}">Exportações</a>
+        <a class="link{% if request.endpoint == 'api.status' %} ativo{% endif %}" href="{{ url_for('api.status') }}">API</a>
+      </nav>
+
+      <div class="acoes-navbar">
+        <button id="btn-tema" class="btn btn-sm" type="button" aria-label="Ativar tema escuro">Tema escuro</button>
+        <button id="btn-menu" class="btn btn-sm menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-principal">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo" class="container">
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    <div class="container">
+      <p>Projeto de estudo de web scraping. Os dados vêm de
+        <a href="https://books.toscrape.com/" target="_blank" rel="noopener">books.toscrape.com</a>,
+        um site criado para praticar coleta de dados.</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
