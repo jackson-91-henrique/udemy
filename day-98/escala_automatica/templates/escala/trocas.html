@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block titulo %}Trocas{% endblock %}
+{% block conteudo %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">Trocas de plantão</p>
+    <h1>Troque um plantão com um colega</h1>
+    <p class="lead">Escolha o plantão e veja quem pode assumir. Se alguém trabalhou nos últimos 3 dias, a troca exige a senha dos dois médicos.</p>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="panel reveal">
+    <h2>Nova troca</h2>
+    <form id="form-troca" class="form-stack">
+      <label>Plantão
+        <select id="troca-plantao" required>
+          <option value="">Selecione um plantão…</option>
+          {% for o in opcoes %}
+          <option value="{{ o.id }}">{{ o.rotulo }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Quem vai assumir
+        <select id="troca-destino" required disabled>
+          <option value="">Escolha primeiro o plantão</option>
+        </select>
+      </label>
+
+      <div id="bloco-senhas" class="senhas" hidden>
+        <p class="ajuda">Esta troca exige a senha dos dois médicos (acordo mútuo).</p>
+        <label>Senha do Usuário 1 (quem cede o plantão)
+          <input type="password" id="senha-origem" autocomplete="off">
+        </label>
+        <label>Senha do Usuário 2 (quem assume o plantão)
+          <input type="password" id="senha-destino" autocomplete="off">
+        </label>
+      </div>
+
+      <p class="erro-texto" id="troca-erro" hidden></p>
+      <button class="btn btn-primary" type="submit">Confirmar troca</button>
+    </form>
+  </section>
+
+  <section class="panel reveal" style="--d: 100ms">
+    <h2>Quem pode assumir?</h2>
+    <div id="lista-candidatos" class="candidatos">
+      <p class="vazio">Escolha um plantão para ver os candidatos.</p>
+    </div>
+  </section>
+</div>
+
+<section class="panel reveal">
+  <h2>Histórico de trocas</h2>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead>
+        <tr><th>Data</th><th>Turno</th><th>Cedido por</th><th>Assumido por</th><th>Senhas</th><th>Registrado em</th></tr>
+      </thead>
+      <tbody>
+        {% for t in historico %}
+        <tr>
+          <td>{{ t.data }}</td>
+          <td>{{ t.turno }}</td>
+          <td>{{ t.solicitante }}</td>
+          <td>{{ t.destino }}</td>
+          <td>{{ 'Sim' if t.exigiu_senhas else 'Não' }}</td>
+          <td>{{ t.criado_em }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="vazio">Nenhuma troca registrada ainda.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/trocas.js') }}" defer></script>
+{% endblock %}

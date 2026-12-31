@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block titulo %}Médicos{% endblock %}
+{% block conteudo %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">Equipe</p>
+    <h1>Médicos e situação dos plantões</h1>
+    <p class="lead">Horas trabalhadas, último plantão, folga atual e férias de cada médico em {{ nome_mes }}/{{ ano }}.</p>
+  </div>
+  {% include "partials/periodo.html" %}
+</section>
+
+<section class="panel toolbar reveal">
+  <p class="ajuda">Cadastre um médico, altere a senha de quem quiser ou remova do cadastro. Depois de cadastrar, gere a escala para incluí-lo nos plantões.</p>
+  <button class="btn btn-primary" type="button" id="abrir-novo-medico">＋ Novo médico</button>
+</section>
+
+<section class="grid-medicos">
+  {% for m in estat %}
+  <article class="medico-card reveal" style="--d: {{ loop.index0 * 60 }}ms">
+    <div class="medico-topo">
+      <div class="avatar">{{ m.iniciais }}</div>
+      <div>
+        <h3>{{ m.nome }}</h3>
+        <p class="muted">{{ m.especialidade }} · {{ m.crm }}</p>
+      </div>
+    </div>
+    <div class="mini">
+      <div><span>Horas no mês</span><strong>{{ m.horas_mes }} h</strong></div>
+      <div><span>Plantões no mês</span><strong>{{ m.plantoes_mes }}</strong></div>
+      <div><span>Último plantão</span><strong>{{ m.ultimo_plantao or '—' }}</strong></div>
+      <div><span>Folga atual</span><strong>{{ (m.folga_dias ~ ' dias') if m.folga_dias is not none else '—' }}</strong></div>
+    </div>
+    <p class="muted">Próximo plantão: <strong>{{ m.proximo_plantao or 'nenhum programado' }}</strong></p>
+    <p class="muted">Horas acumuladas: <strong>{{ m.horas_total }} h</strong></p>
+    {% if m.ausencias %}
+    <ul class="ausencias">
+      {% for a in m.ausencias %}
+      <li>{{ a.tipo }}: {{ a.inicio }} a {{ a.fim }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <div class="medico-acoes">
+      <button class="btn btn-ghost btn-mini" type="button" data-senha="{{ m.id }}" data-nome="{{ m.nome }}">🔑 Alterar senha</button>
+      <button class="btn btn-danger btn-mini" type="button" data-remover="{{ m.id }}" data-nome="{{ m.nome }}">🗑 Remover</button>
+    </div>
+  </article>
+  {% else %}
+  <p class="vazio">Nenhum médico cadastrado. Use “Novo médico” para começar.</p>
+  {% endfor %}
+</section>
+
+<!-- Modal: cadastrar médico -->
+<div class="modal" id="modal-novo-medico" aria-hidden="true">
+  <div class="modal-caixa modal-larga" role="dialog" aria-modal="true" aria-labelledby="novo-titulo">
+    <header class="modal-topo">
+      <h3 id="novo-titulo">Novo médico</h3>
+      <button class="btn-icone" type="button" data-fechar-modal aria-label="Fechar">✕</button>
+    </header>
+    <form id="form-novo-medico" class="form-stack">
+      <label>Nome completo
+        <input name="nome" required minlength="3" maxlength="120" autocomplete="off">
+      </label>
+      <div class="linha-2">
+        <label>Número do CRM
+          <input name="crm_numero" required inputmode="numeric" maxlength="12" placeholder="ex.: 123456" autocomplete="off">
+        </label>
+        <label>UF do CRM
+          <select name="uf" required>
+            <option value="">Selecione…</option>
+            {% for uf in ufs %}
+            <option value="{{ uf }}">{{ uf }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      <label>Especialidade
+        <input name="especialidade" list="lista-especialidades" maxlength="80" placeholder="{{ especialidade_padrao }}" autocomplete="off">
+        <datalist id="lista-especialidades">
+          {% for esp in especialidades %}
+          <option value="{{ esp }}"></option>
+          {% endfor %}
+        </datalist>
+      </label>
+      <div class="linha-2">
+        <label>Senha inicial
+          <input type="password" name="senha" required minlength="8" maxlength="64" autocomplete="new-password">
+        </label>
+        <label>Confirmar senha
+          <input type="password" name="confirmar_senha" required minlength="8" maxlength="64" autocomplete="new-password">
+        </label>
+      </div>
+      <p class="ajuda">A senha tem de 8 a 64 caracteres. É a senha que o médico usa nas trocas de plantão.</p>
+      <p class="erro-texto" id="novo-erro" hidden></p>
+      <div class="modal-acoes">
+        <button type="button" class="btn btn-ghost" data-fechar-modal>Cancelar</button>
+        <button type="submit" class="btn btn-primary">Cadastrar médico</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: alterar senha -->
+<div class="modal" id="modal-senha" aria-hidden="true">
+  <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="senha-titulo">
+    <header class="modal-topo">
+      <h3 id="senha-titulo">Alterar senha</h3>
+      <button class="btn-icone" type="button" data-fechar-modal aria-label="Fechar">✕</button>
+    </header>
+    <form id="form-senha" class="form-stack">
+      <input type="hidden" id="senha-medico-id">
+      <p class="muted" id="senha-medico-nome"></p>
+      <label>Senha atual
+        <input type="password" name="senha_atual" required autocomplete="current-password">
+      </label>
+      <label>Nova senha
+        <input type="password" name="senha_nova" required minlength="8" maxlength="64" autocomplete="new-password">
+      </label>
+      <label>Confirmar nova senha
+        <input type="password" name="confirmar_senha" required minlength="8" maxlength="64" autocomplete="new-password">
+      </label>
+      <p class="ajuda">Use de 8 a 64 caracteres. A nova senha precisa ser diferente da atual.</p>
+      <p class="erro-texto" id="senha-erro" hidden></p>
+      <div class="modal-acoes">
+        <button type="button" class="btn btn-ghost" data-fechar-modal>Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar nova senha</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: confirmar remoção -->
+<div class="modal" id="modal-remover" aria-hidden="true">
+  <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="remover-titulo">
+    <header class="modal-topo">
+      <h3 id="remover-titulo">Remover médico</h3>
+      <button class="btn-icone" type="button" data-fechar-modal aria-label="Fechar">✕</button>
+    </header>
+    <p id="remover-texto"></p>
+    <p class="ajuda">Médicos sem plantões ou trocas registrados são excluídos. Os que já têm histórico são arquivados: saem das listas, mas o histórico é mantido. Em ambos os casos, os plantões futuros dele voltam a ser vagas.</p>
+    <p class="erro-texto" id="remover-erro" hidden></p>
+    <div class="modal-acoes">
+      <button type="button" class="btn btn-ghost" data-fechar-modal>Cancelar</button>
+      <button type="button" class="btn btn-danger" id="btn-confirmar-remocao">Sim, remover</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/medicos.js') }}" defer></script>
+{% endblock %}

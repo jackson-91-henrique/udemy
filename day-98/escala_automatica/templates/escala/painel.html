@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block titulo %}Painel{% endblock %}
+{% block conteudo %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">Automação de plantões</p>
+    <h1>Escala de {{ nome_mes }} de {{ ano }}</h1>
+    <p class="lead">Gere a escala automaticamente, confirme ou ajuste plantão a plantão e baixe em PDF ou TXT.</p>
+  </div>
+  {% include "partials/periodo.html" %}
+</section>
+
+<section class="stats">
+  <article class="stat reveal"><span>Médicos ativos</span><strong>{{ resumo.medicos_ativos }}</strong></article>
+  <article class="stat reveal" style="--d: 80ms"><span>Plantões no mês</span><strong>{{ resumo.total }}</strong></article>
+  <article class="stat reveal" style="--d: 160ms"><span>Vagas abertas</span><strong>{{ resumo.vagas_abertas }}</strong></article>
+  <article class="stat reveal" style="--d: 240ms"><span>Horas programadas</span><strong>{{ resumo.horas_total }} h</strong></article>
+</section>
+
+<section class="panel toolbar reveal">
+  <div class="acoes">
+    <button class="btn btn-primary" data-acao="gerar" type="button">⚡ Gerar escala automática</button>
+    <button class="btn btn-success" data-acao="confirmar" type="button">✅ Confirmar escala</button>
+  </div>
+  <div class="acoes">
+    <a class="btn btn-ghost" href="{{ url_for('web.exportar_escala', formato='pdf', ano=ano, mes=mes) }}">📄 Baixar PDF</a>
+    <a class="btn btn-ghost" href="{{ url_for('web.exportar_escala', formato='txt', ano=ano, mes=mes) }}">📝 Baixar TXT</a>
+  </div>
+</section>
+<p class="ajuda">Propostos: {{ resumo.propostos }} · Confirmados: {{ resumo.confirmados }}. Use “Ajustar” em um plantão para trocar o médico. As regras são validadas antes de salvar.</p>
+
+<section class="dias">
+  {% for dia in dias %}
+  <article class="dia-card reveal" style="--d: {{ loop.index0 * 25 }}ms">
+    <header class="dia-topo"><strong>{{ dia.data_fmt }}</strong><span>{{ dia.dia_semana }}</span></header>
+    {% for t in dia.turnos %}
+    <div class="turno turno-{{ t.tipo }}">
+      <div class="turno-info">
+        <span class="turno-nome">{{ t.nome }} <small>{{ t.inicio }}–{{ t.fim }}</small></span>
+        {% if t.medico_nome %}
+          <span class="medico">{{ t.medico_nome }}</span>
+        {% else %}
+          <span class="vaga">Vaga aberta</span>
+        {% endif %}
+      </div>
+      <div class="turno-acoes">
+        <span class="badge {{ 'badge-ok' if t.status == 'confirmado' else 'badge-proposto' }}">{{ 'Confirmado' if t.status == 'confirmado' else 'Proposto' }}</span>
+        <button class="btn btn-ghost btn-mini" type="button"
+                data-ajustar="{{ t.id }}"
+                data-medico="{{ t.medico_id or '' }}"
+                data-titulo="{{ dia.data_fmt }} · {{ t.nome }}">Ajustar</button>
+      </div>
+    </div>
+    {% endfor %}
+  </article>
+  {% else %}
+  <p class="vazio">Nenhum plantão neste período. Clique em “Gerar escala automática”.</p>
+  {% endfor %}
+</section>
+
+<section class="panel reveal">
+  <h2>Horas trabalhadas no mês</h2>
+  <div class="grafico">
+    {% for m in estat %}
+    <div class="barra-linha">
+      <span class="barra-nome">{{ m.nome }}</span>
+      <div class="barra-trilha">
+        <div class="barra-valor" style="width: {{ (m.horas_mes / maior_horas * 100) | round(1) }}%"></div>
+      </div>
+      <span class="barra-num">{{ m.horas_mes }} h</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="modal" id="modal-ajuste" aria-hidden="true">
+  <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="ajuste-titulo">
+    <header class="modal-topo">
+      <h3 id="ajuste-titulo">Ajustar plantão</h3>
+      <button class="btn-icone" type="button" data-fechar-modal aria-label="Fechar">✕</button>
+    </header>
+    <form id="form-ajuste" class="form-stack">
+      <input type="hidden" id="ajuste-id">
+      <label>Médico responsável
+        <select id="ajuste-medico">
+          <option value="">— Vaga aberta —</option>
+          {% for m in medicos %}
+          <option value="{{ m.id }}">{{ m.nome }} ({{ m.crm }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <p class="ajuda">A regra de descanso de 2 dias é verificada antes de salvar.</p>
+      <p class="erro-texto" id="ajuste-erro" hidden></p>
+      <div class="modal-acoes">
+        <button type="button" class="btn btn-ghost" data-fechar-modal>Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar ajuste</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/escala.js') }}" defer></script>
+{% endblock %}

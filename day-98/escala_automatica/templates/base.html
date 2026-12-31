@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Escala{% endblock %} · Escala</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body data-ano="{{ ano or '' }}" data-mes="{{ mes or '' }}">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="{{ url_for('web.escala_painel') }}">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="36" height="36">
+        <span>Escala</span>
+      </a>
+      <nav class="nav">
+        <a href="{{ url_for('web.escala_painel') }}" class="{{ 'ativo' if request.endpoint == 'web.escala_painel' }}">Painel</a>
+        <a href="{{ url_for('web.escala_medicos') }}" class="{{ 'ativo' if request.endpoint == 'web.escala_medicos' }}">Médicos</a>
+        <a href="{{ url_for('web.escala_trocas') }}" class="{{ 'ativo' if request.endpoint == 'web.escala_trocas' }}">Trocas</a>
+      </nav>
+      <button class="btn-icone" data-toggle-tema type="button" aria-label="Alternar tema claro e escuro">🌓</button>
+    </div>
+  </header>
+
+  <main class="container conteudo">
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape container">Escala · sistema de teste em Flask</footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

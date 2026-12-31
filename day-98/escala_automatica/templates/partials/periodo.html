@@ -1,0 +1,9 @@
+<form method="get" action="{{ request.path }}" class="periodo">
+  <select name="mes" aria-label="Mês">
+    {% for numero, nome in meses %}
+    <option value="{{ numero }}" {% if numero == mes %}selected{% endif %}>{{ nome }}</option>
+    {% endfor %}
+  </select>
+  <input type="number" name="ano" value="{{ ano }}" min="2000" max="2100" aria-label="Ano">
+  <button class="btn btn-ghost" type="submit">Ver período</button>
+</form>
