@@ -1,0 +1,3 @@
+# O app usa só a biblioteca padrão do Python (http.server e webbrowser).
+# Esta lista serve para os testes automatizados.
+pytest>=8.0

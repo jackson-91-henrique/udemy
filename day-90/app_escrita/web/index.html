@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Escrita · o texto some se você parar</title>
+  <meta name="description" content="Editor de escrita que apaga o rascunho se você parar de digitar. Vença o bloqueio criativo.">
+  <link rel="icon" href="/static/favicon/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/static/css/estilo.css">
+</head>
+<body>
+
+  <a class="pular" href="#app">Pular para o editor</a>
+
+  <header class="topo">
+    <a class="marca" href="#app">
+      <img class="logo" src="/static/img/logo.png" alt="" width="96" height="96">
+      <span>App Escrita</span>
+    </a>
+    <nav>
+      <a href="#app">Escrever</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#sobre">Sobre</a>
+      <a class="btn-pequeno" href="#duvidas">Ajuda</a>
+    </nav>
+  </header>
+
+  <main id="inicio" class="container">
+
+    <section id="app" class="app">
+      <div class="app-cabeca">
+        <div class="apresentacao">
+          <span class="etiqueta">Anti-bloqueio criativo</span>
+          <h1>Escreva sem parar.<br><span class="gradiente">Se pausar, o texto some.</span></h1>
+          <p class="lead">
+            Um editor que combate a procrastinação. Fique cinco segundos sem digitar
+            e todo o rascunho é apagado. Sem histórico, sem desfazer e sem volta.
+          </p>
+        </div>
+        <span id="conexao" class="pilula">Conectando...</span>
+      </div>
+
+      <ul class="numeros">
+        <li><strong>5 s</strong><span>sem digitar e o texto some</span></li>
+        <li><strong>2 s</strong><span>de alerta vermelho antes de apagar</span></li>
+        <li><strong>Shift</strong><span>e setas não reiniciam a contagem</span></li>
+      </ul>
+
+      <div class="demo">
+        <div class="demo-inspiracao">
+          <span class="rotulo">Inspiração</span>
+          <p id="demo-frase">Carregando inspiração...</p>
+          <button type="button" class="btn-pequeno" id="btn-frase" data-controle disabled>Gerar outra</button>
+        </div>
+
+        <div class="banner" id="banner">
+          <div class="banner-topo">
+            <strong id="banner-titulo">Comece a escrever</strong>
+            <span id="banner-contagem">5.0 s</span>
+          </div>
+          <div class="trilha"><div id="barra" class="barra"></div></div>
+          <p id="banner-mensagem">Se parar por cinco segundos, o texto some.</p>
+        </div>
+
+        <label class="sr-only" for="editor">Seu texto. Se você parar de digitar por cinco segundos, ele some.</label>
+        <textarea id="editor" class="editor" placeholder="Conectando ao servidor..." spellcheck="false" disabled data-controle></textarea>
+
+        <div class="demo-rodape">
+          <div class="contadores">
+            <span id="contador-palavras">0 de 200 palavras</span>
+            <label class="campo" for="meta">Meta
+              <input id="meta" type="number" min="10" max="5000" step="10" value="200" disabled data-controle>
+            </label>
+            <label class="campo" for="hardcore">
+              <input id="hardcore" type="checkbox" disabled data-controle> Modo Hardcore
+            </label>
+          </div>
+          <div class="acoes-demo">
+            <button type="button" class="btn-pequeno" id="btn-copiar" data-controle disabled>Copiar</button>
+            <button type="button" class="btn-pequeno" id="btn-baixar" data-controle disabled>Baixar .txt</button>
+            <button type="button" class="btn-pequeno" id="btn-salvar" data-controle disabled>Salvar na pasta</button>
+            <button type="button" class="btn-pequeno destaque" id="btn-recomecar" data-controle disabled>Tentar novamente</button>
+          </div>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="recursos" class="secao">
+      <div class="cabeca-secao">
+        <h2>Recursos</h2>
+        <p>Tudo o que a janela anterior fazia, agora no navegador.</p>
+      </div>
+      <div class="grade">
+        <article class="cartao">
+          <h3>Contagem regressiva</h3>
+          <p>Cinco segundos sem digitar e o rascunho desaparece. Cada tecla reinicia o relógio.</p>
+        </article>
+        <article class="cartao">
+          <h3>Alerta gradual</h3>
+          <p>Nos últimos dois segundos, a faixa vermelha clara vai escurecendo até o vermelho profundo.</p>
+        </article>
+        <article class="cartao">
+          <h3>Teclas inteligentes</h3>
+          <p>Shift, setas, Ctrl, Alt, Esc e teclas de função não contam como escrita.</p>
+        </article>
+        <article class="cartao">
+          <h3>Inspiração</h3>
+          <p>Frases para destravar o bloqueio criativo, sem repetir a última sugestão.</p>
+        </article>
+        <article class="cartao">
+          <h3>Meta de palavras</h3>
+          <p>Ao atingir a meta, o texto fica seguro na tela e pode ser copiado ou baixado.</p>
+        </article>
+        <article class="cartao">
+          <h3>Modo Hardcore</h3>
+          <p>O texto fica oculto e o Backspace é desligado. Escreva e siga em frente.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="como-funciona" class="secao">
+      <div class="cabeca-secao">
+        <h2>Como funciona</h2>
+        <p>Três passos para escrever sem travar.</p>
+      </div>
+      <ol class="passos">
+        <li>
+          <span class="numero">1</span>
+          <div>
+            <h3>Escreva sem parar</h3>
+            <p>Cada letra, espaço ou Enter reinicia a contagem de cinco segundos.</p>
+          </div>
+        </li>
+        <li>
+          <span class="numero">2</span>
+          <div>
+            <h3>Observe o alerta</h3>
+            <p>Quando o tempo começa a acabar, a faixa muda de cor e mostra quanto falta.</p>
+          </div>
+        </li>
+        <li>
+          <span class="numero">3</span>
+          <div>
+            <h3>Guarde ou recomece</h3>
+            <p>Copie, baixe ou salve na pasta antes que o texto some, ou use "Tentar novamente" para começar do zero.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="sobre" class="secao">
+      <div class="cabeca-secao">
+        <h2>Sobre esta versão</h2>
+        <p>Esta versão roda no navegador e substitui a antiga janela Tkinter.</p>
+      </div>
+      <div class="sobre">
+        <p>
+          O site é o próprio aplicativo. As regras são as mesmas da janela anterior: cinco segundos
+          de contagem, alerta vermelho nos últimos dois, apagamento no zero, meta de palavras e Modo Hardcore.
+        </p>
+        <ul class="lista">
+          <li><strong>Como abrir:</strong> rode <code>python run.py</code> na pasta do projeto. O navegador abre sozinho.</li>
+          <li><strong>Como encerrar:</strong> pressione Ctrl+C na janela do terminal.</li>
+          <li><strong>Rascunhos:</strong> <em>Salvar na pasta</em> ou Ctrl+S grava um arquivo .txt em <code>instance/rascunhos</code>, que fica fora do Git.</li>
+          <li><strong>Internet:</strong> não é preciso. Tudo roda no seu computador, e só ele acessa o servidor.</li>
+          <li><strong>Guia completo:</strong> <code>docs/guia_de_uso.md</code>, dentro do projeto.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="duvidas" class="secao">
+      <div class="cabeca-secao">
+        <h2>Ajuda e dúvidas</h2>
+      </div>
+      <details class="duvida">
+        <summary>Por que o texto some?</summary>
+        <p>O objetivo é vencer o bloqueio criativo. Quando existe o risco de perder tudo, a pausa para pensar em "o que escrever agora" fica curta e a escrita continua.</p>
+      </details>
+      <details class="duvida">
+        <summary>Dá para recuperar o texto depois de apagado?</summary>
+        <p>Não. O apagamento é definitivo. Use Copiar, Baixar .txt ou Salvar na pasta para guardar o que já escreveu.</p>
+      </details>
+      <details class="duvida">
+        <summary>Shift e setas reiniciam o tempo?</summary>
+        <p>Não. Só teclas que escrevem caracteres, Enter, Backspace e Delete contam como escrita.</p>
+      </details>
+      <details class="duvida">
+        <summary>Onde ficam os rascunhos salvos?</summary>
+        <p>Na pasta <code>instance/rascunhos</code>, que fica fora do Git. Salvar na pasta e Ctrl+S gravam ali.</p>
+      </details>
+      <details class="duvida">
+        <summary>Por que aparece "Sem conexão"?</summary>
+        <p>O site precisa do servidor local. Rode <code>python run.py</code> na pasta do projeto e atualize esta página com F5.</p>
+      </details>
+      <details class="duvida">
+        <summary>A janela Tkinter ainda existe?</summary>
+        <p>Não. O site substituiu a janela. As regras são as mesmas, e o Tkinter não é mais necessário para usar o app.</p>
+      </details>
+    </section>
+
+  </main>
+
+  <footer class="rodape">
+    <div class="container rodape-interno">
+      <span>App Escrita · versão <span id="versao">2.0.0</span></span>
+      <span>Inspirado no The Most Dangerous Writing App</span>
+    </div>
+  </footer>
+
+  <script type="module" src="/static/js/site.js"></script>
+</body>
+</html>
