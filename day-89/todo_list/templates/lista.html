@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block titulo %}Listas · Todo List{% endblock %}
+{% block conteudo %}
+<header class="cabecalho-pagina">
+  <div>
+    <h1 class="titulo-pagina">Listas</h1>
+    <p class="subtitulo-pagina">
+      {% if dados.autenticado %}
+        Suas listas ficam salvas na sua conta. As públicas também aparecem em Listas prontas.
+      {% else %}
+        Sem conta, suas listas ficam salvas somente neste navegador. Você pode copiar qualquer lista pública.
+      {% endif %}
+    </p>
+  </div>
+  {% if not dados.autenticado %}
+    <div class="acoes-cabecalho">
+      <a class="btn btn--outline btn--pequeno" href="{{ url_for('web.entrar') }}">Entrar</a>
+      <a class="btn btn--primary btn--pequeno" href="{{ url_for('web.cadastro') }}">Criar conta</a>
+    </div>
+  {% endif %}
+</header>
+
+<div id="banner-importacao" class="banner" hidden>
+  <p>Você tem listas criadas sem conta neste navegador. Deseja salvá-las na sua conta? Elas ficarão privadas.</p>
+  <div class="banner__acoes">
+    <button type="button" class="btn btn--ghost btn--pequeno" id="btn-ignorar-importacao">Agora não</button>
+    <button type="button" class="btn btn--primary btn--pequeno" id="btn-importar">Importar listas</button>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="painel-lateral" aria-label="Suas listas e listas prontas">
+    <section class="cartao bloco-lateral" aria-labelledby="titulo-suas-listas">
+      <div class="bloco-lateral__cabecalho">
+        <h2 id="titulo-suas-listas" class="bloco-lateral__titulo">Suas listas</h2>
+        <span id="contagem-suas-listas" class="contador">0</span>
+      </div>
+
+      <form id="form-nova-lista" class="form-nova-lista" autocomplete="off">
+        <label class="visualmente-oculto" for="nome-nova-lista">Nome da nova lista</label>
+        <input id="nome-nova-lista" class="input" type="text" maxlength="100" placeholder="Nome da nova lista" required>
+        <button class="btn btn--primary btn--pequeno" type="submit">Criar</button>
+      </form>
+
+      <ul id="lista-suas" class="lista-de-listas"></ul>
+      <p id="sem-suas-listas" class="texto-suave texto-pequeno" hidden>Nenhuma lista ainda. Crie uma acima ou escolha um modelo em Listas prontas.</p>
+    </section>
+
+    <section class="cartao bloco-lateral" aria-labelledby="titulo-listas-prontas">
+      <div class="bloco-lateral__cabecalho">
+        <h2 id="titulo-listas-prontas" class="bloco-lateral__titulo">Listas prontas</h2>
+      </div>
+
+      <div class="grupo-prontas">
+        <h3 class="grupo-prontas__titulo">Modelos</h3>
+        <ul id="modelos-prontos" class="lista-de-listas"></ul>
+      </div>
+
+      <div class="grupo-prontas">
+        <h3 class="grupo-prontas__titulo">Da comunidade</h3>
+        <ul id="lista-comunidade" class="lista-de-listas"></ul>
+        <p id="sem-comunidade" class="texto-suave texto-pequeno" hidden>Ainda não há listas públicas. Quando alguém publicar uma lista, ela aparece aqui.</p>
+      </div>
+    </section>
+  </aside>
+
+  <section class="painel-principal cartao">
+    <div id="estado-sem-lista" class="vazio">
+      <img class="vazio__ilustracao" src="{{ url_for('static', filename='img/ilustracao.svg') }}" alt="" width="220" height="180">
+      <h2>Escolha uma lista</h2>
+      <p>Selecione uma lista em Suas listas ou em Listas prontas.</p>
+    </div>
+
+    <div id="detalhe" hidden>
+      <header class="detalhe__cabecalho">
+        <div class="detalhe__texto">
+          <div id="selos-detalhe" class="detalhe__selos"></div>
+          <h2 id="titulo-detalhe" class="titulo-lista"></h2>
+          <p id="resumo-detalhe" class="texto-suave"></p>
+        </div>
+        <div class="detalhe__acoes">
+          <button type="button" class="btn btn--primary btn--pequeno" id="btn-copiar" hidden>Copiar para minhas listas</button>
+          <button type="button" class="btn btn--outline btn--pequeno" id="btn-publicar" hidden>Tornar pública</button>
+          <button type="button" class="btn btn--ghost btn--pequeno" id="btn-limpar-concluidas" hidden>Limpar concluídas</button>
+          <button type="button" class="btn btn--perigo-suave btn--pequeno" id="btn-excluir-lista" hidden>Excluir lista</button>
+        </div>
+      </header>
+      <p id="ajuda-detalhe" class="detalhe__ajuda texto-suave texto-pequeno"></p>
+
+      <div id="progresso" class="progresso" aria-hidden="true">
+        <div id="barra-progresso" class="progresso__barra"></div>
+      </div>
+
+      <form id="form-tarefa" class="form-tarefa" autocomplete="off">
+        <label class="visualmente-oculto" for="texto-tarefa">Nova tarefa</label>
+        <input id="texto-tarefa" class="input" type="text" maxlength="200" placeholder="Adicionar uma tarefa" required>
+        <button class="btn btn--primary" type="submit">Adicionar</button>
+      </form>
+
+      <ul id="tarefas" class="tarefas"></ul>
+      <p id="sem-tarefas" class="vazio-tarefas texto-suave" hidden></p>
+    </div>
+  </section>
+</div>
+
+<script id="dados-iniciais" type="application/json">{{ dados|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/lista.js') }}"></script>
+{% endblock %}

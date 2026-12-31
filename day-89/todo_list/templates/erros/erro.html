@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}{{ codigo }} · Todo List{% endblock %}
+{% block conteudo %}
+<section class="erro">
+  <p class="erro__codigo">{{ codigo }}</p>
+  <h1 class="erro__titulo">{{ mensagem }}</h1>
+  <p class="erro__texto">Confira o endereço ou volte para a página inicial.</p>
+  <a class="btn btn--primary btn--lg" href="{{ url_for('web.index') }}">Voltar para o início</a>
+</section>
+{% endblock %}

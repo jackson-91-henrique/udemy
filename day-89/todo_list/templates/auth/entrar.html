@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import campo %}
+{% block titulo %}Entrar · Todo List{% endblock %}
+{% block conteudo %}
+<section class="auth">
+  <div class="auth__cartao">
+    <h1 class="auth__titulo">Entrar</h1>
+    <p class="auth__texto">Acesse suas listas salvas na sua conta.</p>
+
+    <form method="post" action="{{ url_for('web.entrar') }}" novalidate>
+      {{ form.hidden_tag() }}
+      {{ campo(form.email, autocomplete="email") }}
+      {{ campo(form.senha, autocomplete="current-password") }}
+      <label class="checkbox">
+        {{ form.lembrar() }}
+        <span>{{ form.lembrar.label.text }}</span>
+      </label>
+      <button type="submit" class="btn btn--primary btn--bloco btn--lg">Entrar</button>
+    </form>
+
+    <p class="auth__rodape">Ainda não tem conta? <a href="{{ url_for('web.cadastro') }}">Criar conta</a></p>
+    <p class="auth__rodape"><a href="{{ url_for('web.lista') }}">Continuar sem conta</a></p>
+  </div>
+</section>
+{% endblock %}

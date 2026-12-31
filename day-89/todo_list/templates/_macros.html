@@ -1,0 +1,10 @@
+{% macro campo(campo_form, autocomplete="on") %}
+  {% set classe = "input input--invalido" if campo_form.errors else "input" %}
+  <div class="campo">
+    {{ campo_form.label(class_="campo__rotulo") }}
+    {{ campo_form(class_=classe, autocomplete=autocomplete) }}
+    {% for erro in campo_form.errors %}
+      <span class="campo__erro">{{ erro }}</span>
+    {% endfor %}
+  </div>
+{% endmacro %}

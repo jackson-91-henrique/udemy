@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" role="img" aria-labelledby="titulo-ilustracao">
+  <title id="titulo-ilustracao">Ilustração de uma lista de tarefas</title>
+  <ellipse cx="180" cy="158" rx="152" ry="122" fill="#e4eee9"/>
+  <rect x="110" y="70" width="164" height="206" rx="20" fill="#d8cdbb" opacity=".55"/>
+  <rect x="100" y="60" width="164" height="206" rx="20" fill="#ffffff" stroke="#e6dfd2" stroke-width="2"/>
+  <rect x="150" y="46" width="64" height="30" rx="10" fill="#2f6f62"/>
+  <g>
+    <circle cx="136" cy="112" r="12" fill="#2f6f62"/>
+    <path d="M130 112l4 4 8-9" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="160" y="106" width="78" height="12" rx="6" fill="#d9d2c4"/>
+  </g>
+  <g>
+    <circle cx="136" cy="156" r="12" fill="#ffffff" stroke="#c4bba9" stroke-width="2.5"/>
+    <rect x="160" y="150" width="62" height="12" rx="6" fill="#e6dfd2"/>
+  </g>
+  <g>
+    <circle cx="136" cy="200" r="12" fill="#ffffff" stroke="#c4bba9" stroke-width="2.5"/>
+    <rect x="160" y="194" width="70" height="12" rx="6" fill="#e6dfd2"/>
+  </g>
+  <circle cx="70" cy="92" r="6" fill="#b9d6cc"/>
+  <circle cx="296" cy="236" r="9" fill="#ecd2b5"/>
+</svg>

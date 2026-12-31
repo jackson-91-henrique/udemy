@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="description" content="Todo List: organize tarefas com listas prontas, sem cadastro obrigatório.">
+  <title>{% block titulo %}Todo List{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="container topo__interno">
+      <a class="marca" href="{{ url_for('web.index') }}">
+        <span class="marca__icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+        </span>
+        <span>Todo List</span>
+      </a>
+      <nav class="menu" aria-label="Navegação principal">
+        <a class="menu__link" href="{{ url_for('web.lista') }}">Listas</a>
+        {% if current_user.is_authenticated %}
+          <span class="menu__usuario">Olá, {{ current_user.nome.split()[0] }}</span>
+          <form method="post" action="{{ url_for('web.sair') }}" class="menu__form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn--ghost btn--pequeno">Sair</button>
+          </form>
+        {% else %}
+          <a class="btn btn--ghost btn--pequeno" href="{{ url_for('web.entrar') }}">Entrar</a>
+          <a class="btn btn--primary btn--pequeno" href="{{ url_for('web.cadastro') }}">Criar conta</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="principal">
+    <div class="container">
+      {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% if mensagens %}
+          <div class="alertas">
+            {% for categoria, mensagem in mensagens %}
+              <div class="alerta alerta--{{ categoria }}" role="status">{{ mensagem }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block conteudo %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="rodape">
+    <div class="container">
+      <span>&copy; {{ ano_atual }} Todo List</span>
+      <span>Suas tarefas, do seu jeito.</span>
+    </div>
+  </footer>
+
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

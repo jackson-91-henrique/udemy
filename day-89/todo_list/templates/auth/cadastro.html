@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import campo %}
+{% block titulo %}Criar conta · Todo List{% endblock %}
+{% block conteudo %}
+<section class="auth">
+  <div class="auth__cartao">
+    <h1 class="auth__titulo">Criar conta</h1>
+    <p class="auth__texto">Salve suas listas e acesse de qualquer dispositivo. É gratuito.</p>
+
+    <form method="post" action="{{ url_for('web.cadastro') }}" novalidate>
+      {{ form.hidden_tag() }}
+      {{ campo(form.nome, autocomplete="name") }}
+      {{ campo(form.email, autocomplete="email") }}
+      {{ campo(form.senha, autocomplete="new-password") }}
+      {{ campo(form.confirmar_senha, autocomplete="new-password") }}
+      <button type="submit" class="btn btn--primary btn--bloco btn--lg">Criar conta</button>
+    </form>
+
+    <p class="auth__rodape">Já tem uma conta? <a href="{{ url_for('web.entrar') }}">Entrar</a></p>
+    <p class="auth__rodape"><a href="{{ url_for('web.lista') }}">Continuar sem conta</a></p>
+  </div>
+</section>
+{% endblock %}
