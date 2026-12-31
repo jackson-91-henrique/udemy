@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{% block descricao %}Encontre casas para alugar com fotos, localização e contato direto com o proprietário.{% endblock %}">
+  <title>{% block titulo %}{% endblock %}Alugue Sua Casa</title>
+
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="alternate icon" href="{{ url_for('static', filename='favicon.ico') }}">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <script>
+    // Aplica o tema antes da página aparecer (evita o "piscar" de cor)
+    (function () {
+      var salvo = null;
+      try { salvo = localStorage.getItem('tema'); } catch (e) {}
+      var escuro = salvo ? salvo === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = escuro ? 'dark' : 'light';
+    })();
+  </script>
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  {% include "partials/_navbar.html" %}
+
+  <main id="conteudo" class="container">
+    {% include "partials/_flash.html" %}
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  {% include "partials/_footer.html" %}
+
+  <datalist id="lista-bairros"></datalist>
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</body>
+</html>

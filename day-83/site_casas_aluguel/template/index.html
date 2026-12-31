@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import csrf_campo %}
+{% block conteudo %}
+<section class="hero" aria-labelledby="titulo-hero">
+  <div class="hero-texto">
+    <p class="eyebrow">Aluguel sem complicação</p>
+    <h1 id="titulo-hero">Encontre o lugar ideal para morar, ou anuncie o seu</h1>
+    <p class="lead">Busque por bairro ou por valor, veja fotos e localização e fale direto com o proprietário.</p>
+
+    <div class="hero-acoes">
+      <a class="btn btn-primario btn-lg" href="{{ url_for('main.buscar') }}">Buscar casas</a>
+      {% if current_user.is_authenticated %}
+        <a class="btn btn-secundario btn-lg" href="{{ url_for('painel.nova_casa') }}">Anunciar minha casa</a>
+      {% else %}
+        <a class="btn btn-secundario btn-lg" href="{{ url_for('auth.cadastro') }}">Criar conta grátis</a>
+      {% endif %}
+    </div>
+
+    <ul class="hero-numeros">
+      <li><strong>{{ total }}</strong><span>casas disponíveis</span></li>
+      <li><strong>100%</strong><span>contato direto</span></li>
+      <li><strong>0</strong><span>taxas escondidas</span></li>
+    </ul>
+  </div>
+
+  <div class="hero-imagem">
+    <img src="{{ url_for('static', filename='img/hero.svg') }}" alt="Ilustração de uma casa com céu azul e turquesa" width="1400" height="800">
+  </div>
+</section>
+
+<section class="busca-rapida card" aria-label="Busca rápida">
+  <form method="get" action="{{ url_for('main.buscar') }}" class="grid-busca-rapida" role="search">
+    <input type="hidden" name="modo" value="bairro">
+    <div class="campo">
+      <label class="rotulo" for="busca-bairro">Buscar por bairro</label>
+      <input class="input" id="busca-bairro" type="search" name="bairro" list="lista-bairros" autocomplete="off" placeholder="Ex.: Jardim das Flores">
+    </div>
+    <button class="btn btn-primario btn-lg" type="submit">Buscar</button>
+  </form>
+  <div class="atalhos">
+    <span class="muted">Ou por faixa de valor:</span>
+    <a class="chip-filtro" href="{{ url_for('main.buscar', modo='valor', preco_max=1000) }}">Até R$ 1.000</a>
+    <a class="chip-filtro" href="{{ url_for('main.buscar', modo='valor', preco_min=1000, preco_max=2000) }}">R$ 1.000 a R$ 2.000</a>
+    <a class="chip-filtro" href="{{ url_for('main.buscar', modo='valor', preco_min=2000) }}">Acima de R$ 2.000</a>
+  </div>
+</section>
+
+<section aria-labelledby="titulo-destaques">
+  <header class="secao-cabecalho">
+    <div>
+      <h2 id="titulo-destaques">Casas em destaque</h2>
+      <p class="muted">As últimas casas publicadas e ainda disponíveis.</p>
+    </div>
+    <a class="btn btn-ghost" href="{{ url_for('main.buscar') }}">Ver todas →</a>
+  </header>
+
+  {% if destaques %}
+    <div class="grid-casas">
+      {% for casa in destaques %}
+        {% include "partials/_casa_card.html" %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="vazio">
+      <h3>Ainda não há casas publicadas</h3>
+      <p>Seja o primeiro a anunciar.</p>
+      <a class="btn btn-primario" href="{{ url_for('painel.nova_casa') if current_user.is_authenticated else url_for('auth.cadastro') }}">Anunciar casa</a>
+    </div>
+  {% endif %}
+</section>
+
+<section class="como-funciona" aria-labelledby="titulo-passos">
+  <header class="secao-cabecalho">
+    <h2 id="titulo-passos">Como funciona</h2>
+  </header>
+  <div class="passos">
+    <article class="passo">
+      <span class="passo-numero">1</span>
+      <h3>Busque sem cadastro</h3>
+      <p>Veja todas as casas, filtre por bairro ou valor e compare fotos e características.</p>
+    </article>
+    <article class="passo">
+      <span class="passo-numero">2</span>
+      <h3>Entre em contato</h3>
+      <p>Ligue ou chame no WhatsApp direto com o proprietário, sem intermediários.</p>
+    </article>
+    <article class="passo">
+      <span class="passo-numero">3</span>
+      <h3>Anuncie em minutos</h3>
+      <p>Crie sua conta, cadastre fotos, endereço e telefone, e marque quando a casa for alugada.</p>
+    </article>
+  </div>
+</section>
+{% endblock %}

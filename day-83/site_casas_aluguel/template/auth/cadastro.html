@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import campo_texto %}
+{% block titulo %}Criar conta · {% endblock %}
+{% block conteudo %}
+<section class="pagina-auth">
+  <div class="card card-auth">
+    <p class="eyebrow">Leva menos de um minuto</p>
+    <h1>Criar conta</h1>
+    <p class="muted">Com a conta você anuncia casas, edita fotos e salva favoritos.</p>
+
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ campo_texto(form.nome) }}
+      {{ campo_texto(form.email) }}
+      {{ campo_texto(form.senha, dica="Mínimo de 6 caracteres.") }}
+      {{ campo_texto(form.confirmar_senha) }}
+      <button class="btn btn-primario btn-bloco btn-lg" type="submit">Criar minha conta</button>
+    </form>
+
+    <p class="muted centro">Já tem conta? <a href="{{ url_for('auth.entrar') }}">Entrar</a></p>
+  </div>
+</section>
+{% endblock %}

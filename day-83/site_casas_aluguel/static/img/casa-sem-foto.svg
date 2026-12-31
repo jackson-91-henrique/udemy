@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Casa sem foto cadastrada">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e2ecf9"/>
+      <stop offset="1" stop-color="#d5f1ee"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#fundo)"/>
+  <g transform="translate(260 150)" fill="none" stroke="#52627a" stroke-width="18" stroke-linejoin="round" stroke-linecap="round" opacity=".7">
+    <path d="M20 170 L140 60 L260 170"/>
+    <path d="M50 160 V290 H230 V160"/>
+    <rect x="110" y="200" width="60" height="90" rx="6"/>
+  </g>
+  <text x="400" y="500" text-anchor="middle" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-size="30" font-weight="600" fill="#52627a">Sem foto cadastrada</text>
+</svg>

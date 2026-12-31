@@ -1,0 +1,13 @@
+# Versões fixadas para o projeto funcionar igual em qualquer computador.
+# Pillow 12.0.0 tem instalador pronto (wheel) para Python 3.12, 3.13 e 3.14 no Windows.
+# Pillow 11.0.0 NÃO tem wheel para 3.14 e o pip tenta compilar do código-fonte (quebra no Windows).
+Flask==3.1.0
+Werkzeug==3.1.3
+Flask-SQLAlchemy==3.1.1
+SQLAlchemy==2.0.36
+Flask-Login==0.6.3
+Flask-WTF==1.2.1
+WTForms==3.2.1
+email-validator==2.2.0
+Pillow==12.0.0
+pytest==8.3.3

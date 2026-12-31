@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import campo_texto %}
+{% block titulo %}Buscar casas · {% endblock %}
+{% block descricao %}Busque casas para alugar por bairro ou por valor. Veja fotos, características e fale com o proprietário.{% endblock %}
+{% block conteudo %}
+<header class="cabecalho-pagina">
+  <div>
+    <p class="eyebrow">Encontre sua casa</p>
+    <h1>Casas para alugar</h1>
+    <p class="muted" aria-live="polite">{{ total }} {{ 'resultado' if total == 1 else 'resultados' }} encontrado{{ '' if total == 1 else 's' }}</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Tipo de busca">
+  <a href="{{ url_for('main.buscar', modo='todas') }}" class="tab{{ ' ativa' if filtros.modo == 'todas' }}">Todas</a>
+  <a href="{{ url_for('main.buscar', modo='bairro') }}" class="tab{{ ' ativa' if filtros.modo == 'bairro' }}">📍 Buscar por bairro</a>
+  <a href="{{ url_for('main.buscar', modo='valor') }}" class="tab{{ ' ativa' if filtros.modo == 'valor' }}">💰 Buscar por valor</a>
+</nav>
+
+<form method="get" action="{{ url_for('main.buscar') }}" class="painel-busca card" role="search">
+  <input type="hidden" name="modo" value="{{ filtros.modo }}">
+
+  <div class="grid-filtros">
+    {% if filtros.modo in ('todas', 'bairro') %}
+      <div class="campo">
+        <label class="rotulo" for="bairro">Bairro</label>
+        <input class="input" id="bairro" type="search" name="bairro" value="{{ filtros.bairro }}"
+               list="lista-bairros" autocomplete="off" placeholder="Ex.: Jardim das Flores">
+      </div>
+    {% endif %}
+
+    {% if filtros.modo in ('todas', 'valor') %}
+      <div class="campo">
+        <label class="rotulo" for="preco_min">Valor mínimo (R$)</label>
+        <input class="input" id="preco_min" type="number" min="0" step="50" name="preco_min" value="{{ filtros.preco_min if filtros.preco_min is not none else '' }}" placeholder="0">
+      </div>
+      <div class="campo">
+        <label class="rotulo" for="preco_max">Valor máximo (R$)</label>
+        <input class="input" id="preco_max" type="number" min="0" step="50" name="preco_max" value="{{ filtros.preco_max if filtros.preco_max is not none else '' }}" placeholder="Sem limite">
+      </div>
+    {% endif %}
+
+    <div class="campo">
+      <label class="rotulo" for="quartos">Quartos (mínimo)</label>
+      <select class="input" id="quartos" name="quartos">
+        {% for valor, texto in [('', 'Qualquer'), ('1', '1 ou mais'), ('2', '2 ou mais'), ('3', '3 ou mais'), ('4', '4 ou mais')] %}
+          <option value="{{ valor }}" {% if (filtros.quartos or '')|string == valor %}selected{% endif %}>{{ texto }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="campo">
+      <label class="rotulo" for="status">Situação</label>
+      <select class="input" id="status" name="status">
+        {% for valor, texto in [('todas', 'Todas'), ('disponivel', 'Para alugar'), ('alugada', 'Já alugadas')] %}
+          <option value="{{ valor }}" {% if filtros.status == valor %}selected{% endif %}>{{ texto }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="campo">
+      <label class="rotulo" for="ordem">Ordenar por</label>
+      <select class="input" id="ordem" name="ordem">
+        {% for valor, texto in [('recentes', 'Mais recentes'), ('menor_preco', 'Menor preço'), ('maior_preco', 'Maior preço')] %}
+          <option value="{{ valor }}" {% if filtros.ordem == valor %}selected{% endif %}>{{ texto }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  {% if filtros.modo == 'valor' %}
+    <div class="atalhos" aria-label="Faixas de preço prontas">
+      <span class="muted">Faixas prontas:</span>
+      {% for rotulo, minimo, maximo in faixas %}
+        <a class="chip-filtro" href="{{ url_for('main.buscar', modo='valor', preco_min=minimo, preco_max=maximo) }}">{{ rotulo }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="painel-busca-acoes">
+    <button class="btn btn-primario" type="submit">Aplicar filtros</button>
+    <a class="btn btn-ghost" href="{{ url_for('main.buscar', modo=filtros.modo) }}">Limpar</a>
+  </div>
+</form>
+
+{% if paginacao.items %}
+  <div class="grid-casas">
+    {% for casa in paginacao.items %}
+      {% include "partials/_casa_card.html" %}
+    {% endfor %}
+  </div>
+  {% include "partials/_paginacao.html" %}
+{% else %}
+  <div class="vazio">
+    <h2>Nenhuma casa encontrada</h2>
+    <p>Tente um bairro diferente, uma faixa de valor maior ou limpe os filtros.</p>
+    <a class="btn btn-primario" href="{{ url_for('main.buscar') }}">Ver todas as casas</a>
+  </div>
+{% endif %}
+{% endblock %}

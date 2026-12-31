@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}Como funciona · {% endblock %}
+{% block conteudo %}
+<header class="cabecalho-pagina">
+  <div>
+    <p class="eyebrow">Sobre o site</p>
+    <h1>Como funciona o Alugue Sua Casa</h1>
+    <p class="lead">Um lugar simples para quem procura casa e para quem quer alugar a sua.</p>
+  </div>
+</header>
+
+<section class="bloco">
+  <h2>Para quem procura</h2>
+  <p>Você pode ver todos os anúncios sem criar conta. Use a busca por bairro ou por valor, abra o anúncio e veja fotos, características e localização. O contato é direto: ligue ou chame no WhatsApp.</p>
+</section>
+
+<section class="bloco">
+  <h2>Para quem tem uma casa</h2>
+  <p>Crie uma conta e publique o anúncio informando o nome do lugar, a localização ou os dois. Depois, é só marcar a casa como alugada quando ela estiver ocupada. Você pode editar fotos e dados a qualquer momento e remover o anúncio quando quiser.</p>
+</section>
+
+<section class="bloco" aria-labelledby="principios">
+  <h2 id="principios">Nossos princípios</h2>
+  <div class="passos">
+    <article class="passo"><h3>Clareza</h3><p>Informações importantes aparecem primeiro, em tamanho e cor de destaque.</p></article>
+    <article class="passo"><h3>Simplicidade</h3><p>Poucas telas, botões claros e formulários divididos em etapas curtas.</p></article>
+    <article class="passo"><h3>Sem pegadinhas</h3><p>Nada de opções escondidas. Remover um anúncio é fácil, e você sempre é avisado antes.</p></article>
+    <article class="passo"><h3>Privacidade</h3><p>Ao enviar uma foto, removemos dados ocultos, como a localização registrada pela câmera.</p></article>
+  </div>
+</section>
+
+<section class="bloco centro">
+  <a class="btn btn-primario btn-lg" href="{{ url_for('main.buscar') }}">Começar a buscar</a>
+</section>
+{% endblock %}

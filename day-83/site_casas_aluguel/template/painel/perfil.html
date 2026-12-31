@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import avatar, campo_texto %}
+{% block titulo %}Meu perfil · {% endblock %}
+{% block conteudo %}
+<header class="cabecalho-pagina">
+  <div>
+    <p class="eyebrow">Sua conta</p>
+    <h1>Meu perfil</h1>
+    <p class="muted">Foto e telefone são opcionais. A foto aparece ao lado dos seus anúncios.</p>
+  </div>
+</header>
+
+<div class="grid-perfil">
+  <form class="card" method="post" enctype="multipart/form-data" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="perfil-foto">
+      {{ avatar(current_user, 96) }}
+      <div class="perfil-foto-texto">
+        <label class="rotulo" for="foto_perfil">Foto de perfil (opcional)</label>
+        <input class="input-arquivo" type="file" id="foto_perfil" name="foto_perfil"
+               accept="image/png,image/jpeg,image/webp" data-preview="previa-perfil" data-max="1">
+        <small class="ajuda">Será recortada em quadrado. Até 5 MB.</small>
+        <div id="previa-perfil" class="previa previa-perfil"></div>
+      </div>
+    </div>
+
+    {{ campo_texto(form.nome) }}
+    {{ campo_texto(form.telefone, dica="Com DDD. Deixe em branco se preferir não informar.") }}
+
+    <div class="campo">
+      <label class="checkbox">{{ form.remover_foto() }} {{ form.remover_foto.label.text }}</label>
+    </div>
+
+    <button class="btn btn-primario btn-lg" type="submit">Salvar perfil</button>
+  </form>
+
+  <aside class="card">
+    <h2>Dados da conta</h2>
+    <p><strong>E-mail:</strong><br>{{ current_user.email }}</p>
+    <p class="muted">Conta criada em {{ current_user.criado_em.strftime('%d/%m/%Y') }}.</p>
+  </aside>
+</div>
+{% endblock %}

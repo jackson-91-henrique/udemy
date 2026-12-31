@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import campo_texto %}
+{% block titulo %}Entrar · {% endblock %}
+{% block conteudo %}
+<section class="pagina-auth">
+  <div class="card card-auth">
+    <p class="eyebrow">Bem-vindo de volta</p>
+    <h1>Entrar</h1>
+    <p class="muted">Acesse sua conta para anunciar casas e salvar favoritos.</p>
+
+    <form method="post" action="{{ url_for('auth.entrar', next=request.args.get('next')) }}" novalidate>
+      {{ form.hidden_tag() }}
+      {{ campo_texto(form.email) }}
+      {{ campo_texto(form.senha) }}
+      <label class="checkbox">{{ form.lembrar() }} {{ form.lembrar.label.text }}</label>
+      <button class="btn btn-primario btn-bloco btn-lg" type="submit">Entrar</button>
+    </form>
+
+    <p class="muted centro">Ainda não tem conta? <a href="{{ url_for('auth.cadastro') }}">Cadastre-se grátis</a></p>
+  </div>
+</section>
+{% endblock %}

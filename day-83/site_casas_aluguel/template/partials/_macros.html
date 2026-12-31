@@ -1,0 +1,50 @@
+{# Macros reutilizáveis. Importe com: {% from "partials/_macros.html" import ... %} #}
+
+{% macro csrf_campo() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro avatar(usuario, tamanho=40) -%}
+{%- if usuario.foto_perfil -%}
+<img class="avatar" src="{{ url_for('static', filename='fotos/' ~ usuario.foto_perfil) }}" alt="Foto de {{ usuario.nome }}" style="--tam: {{ tamanho }}px" loading="lazy">
+{%- else -%}
+<span class="avatar avatar-iniciais" style="--tam: {{ tamanho }}px" role="img" aria-label="Avatar de {{ usuario.nome }}">{{ usuario.iniciais }}</span>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro imagem_capa(casa) -%}
+{%- if casa.capa -%}
+<img src="{{ url_for('static', filename='fotos/' ~ casa.capa.arquivo) }}" alt="Foto da casa {{ casa.titulo }}" loading="lazy">
+{%- else -%}
+<img src="{{ url_for('static', filename='img/casa-sem-foto.svg') }}" alt="Casa sem foto cadastrada" loading="lazy">
+{%- endif -%}
+{%- endmacro %}
+
+{% macro badge_status(casa) -%}
+<span class="badge badge-{{ casa.status }}">{{ STATUS[casa.status] }}</span>
+{%- endmacro %}
+
+{% macro campo_texto(campo, dica=none) -%}
+<div class="campo{% if campo.errors %} campo-com-erro{% endif %}">
+  {{ campo.label(class_="rotulo") }}
+  {{ campo(class_="input") }}
+  {% if dica %}<small class="ajuda">{{ dica }}</small>{% endif %}
+  {% for erro in campo.errors %}<small class="erro" role="alert">{{ erro }}</small>{% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro campo_opcoes(campo, dica=none) -%}
+<fieldset class="campo campo-opcoes{% if campo.errors %} campo-com-erro{% endif %}">
+  <legend class="rotulo">{{ campo.label.text }}</legend>
+  <div class="opcoes-pill">
+    {% for valor, texto in campo.choices %}
+      <label class="pill">
+        <input type="radio" name="{{ campo.name }}" value="{{ valor }}" {% if campo.data == valor %}checked{% endif %}>
+        <span>{{ texto }}</span>
+      </label>
+    {% endfor %}
+  </div>
+  {% if dica %}<small class="ajuda">{{ dica }}</small>{% endif %}
+  {% for erro in campo.errors %}<small class="erro" role="alert">{{ erro }}</small>{% endfor %}
+</fieldset>
+{%- endmacro %}

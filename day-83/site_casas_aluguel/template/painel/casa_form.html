@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import campo_texto, campo_opcoes, csrf_campo %}
+{% block titulo %}{{ 'Editar anúncio' if casa else 'Anunciar casa' }} · {% endblock %}
+{% block conteudo %}
+<header class="cabecalho-pagina">
+  <div>
+    <p class="eyebrow">{{ 'Atualize as informações' if casa else 'Novo anúncio' }}</p>
+    <h1>{{ 'Editar anúncio' if casa else 'Anunciar sua casa' }}</h1>
+    <p class="muted">Preencha em etapas curtas. Campos com "Não informar" podem ficar assim.</p>
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('painel.minhas_casas') }}">← Voltar ao painel</a>
+</header>
+
+<form method="post" enctype="multipart/form-data" class="form-casa" novalidate>
+  {{ form.hidden_tag() }}
+
+  <fieldset class="card secao-form">
+    <legend>1. Identificação</legend>
+    <p class="ajuda-secao">Informe <strong>o nome do lugar</strong>, <strong>a localização</strong> ou os dois. Você escolhe.</p>
+    <div class="grid-2">
+      {{ campo_texto(form.nome) }}
+      {{ campo_texto(form.localizacao) }}
+    </div>
+    {{ campo_texto(form.bairro, dica="Usado na busca por bairro.") }}
+  </fieldset>
+
+  <fieldset class="card secao-form">
+    <legend>2. O imóvel</legend>
+    <div class="grid-3">
+      <div class="campo">
+        <label class="rotulo" for="tipo">Tipo de imóvel</label>
+        {{ form.tipo(class_="input") }}
+      </div>
+      {{ campo_texto(form.quartos) }}
+      {{ campo_texto(form.banheiros) }}
+      {{ campo_texto(form.vagas) }}
+      {{ campo_texto(form.area_m2) }}
+    </div>
+    {{ campo_texto(form.descricao, dica="Descreva o que tem de bom: vizinhança, espaço, o que está incluso.") }}
+  </fieldset>
+
+  <fieldset class="card secao-form">
+    <legend>3. Estrutura</legend>
+    <div class="grid-2">
+      {{ campo_opcoes(form.agua_separada) }}
+      {{ campo_opcoes(form.luz_separada) }}
+      {{ campo_opcoes(form.portao) }}
+      {{ campo_opcoes(form.tem_garagem) }}
+      {{ campo_opcoes(form.lote) }}
+      {{ campo_opcoes(form.mobiliada) }}
+      {{ campo_opcoes(form.aceita_pets) }}
+    </div>
+  </fieldset>
+
+  <fieldset class="card secao-form">
+    <legend>4. Aluguel e contato</legend>
+    <div class="grid-2">
+      {{ campo_texto(form.valor_aluguel) }}
+      {{ campo_texto(form.telefone_contato, dica="Com DDD. É o número que os interessados vão ver.") }}
+    </div>
+    {{ campo_opcoes(form.status) }}
+  </fieldset>
+
+  <fieldset class="card secao-form">
+    <legend>5. Fotos</legend>
+    {% if casa and casa.fotos %}
+      <p class="ajuda-secao">A primeira foto é a <strong>capa</strong>. Marque <strong>Remover</strong> para apagar alguma foto, ou escolha outra capa.</p>
+      <div class="fotos-editor">
+        {% for foto in casa.fotos %}
+          <figure class="foto-item{{ ' e-capa' if loop.first }}">
+            <img src="{{ url_for('static', filename='fotos/' ~ foto.arquivo) }}" alt="Foto {{ loop.index }} de {{ casa.titulo }}" loading="lazy">
+            {% if loop.first %}<span class="badge-capa">Capa</span>{% endif %}
+            <div class="foto-acoes">
+              <label class="remover-foto">
+                <input type="checkbox" name="remover_fotos" value="{{ foto.id }}"> Remover
+              </label>
+              {% if not loop.first %}
+                <button class="btn btn-ghost btn-sm" type="submit" form="capa-{{ foto.id }}">Definir como capa</button>
+              {% endif %}
+            </div>
+          </figure>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="campo">
+      <label class="rotulo" for="fotos">Adicionar fotos</label>
+      <input class="input-arquivo" id="fotos" type="file" name="fotos" multiple
+             accept="image/png,image/jpeg,image/webp" data-preview="previa-fotos" data-max="{{ config.MAX_FOTOS_POR_CASA }}">
+      <small class="ajuda">PNG, JPG ou WEBP, até 5 MB cada. No máximo {{ config.MAX_FOTOS_POR_CASA }} fotos por casa.</small>
+      <div id="previa-fotos" class="previa"></div>
+    </div>
+  </fieldset>
+
+  <div class="barra-acoes">
+    <a class="btn btn-ghost" href="{{ url_for('painel.minhas_casas') }}">Cancelar</a>
+    <button class="btn btn-primario btn-lg" type="submit">{{ 'Salvar alterações' if casa else 'Publicar anúncio' }}</button>
+  </div>
+</form>
+
+{# Formulários "Definir como capa" ficam fora do form principal (HTML não permite forms aninhados). #}
+{% if casa %}
+  {% for foto in casa.fotos %}
+    {% if not loop.first %}
+      <form id="capa-{{ foto.id }}" method="post" action="{{ url_for('painel.definir_capa', casa_id=casa.id, foto_id=foto.id) }}" hidden>
+        {{ csrf_campo() }}
+      </form>
+    {% endif %}
+  {% endfor %}
+
+  <section class="zona-perigo card" aria-labelledby="titulo-perigo">
+    <div>
+      <h2 id="titulo-perigo">Remover este anúncio</h2>
+      <p class="muted">O anúncio some das buscas e as fotos são apagadas. Se a casa já foi alugada, basta marcá-la como alugada.</p>
+    </div>
+    <form method="post" action="{{ url_for('painel.remover_casa', casa_id=casa.id) }}"
+          data-confirmar="Remover este anúncio? Essa ação não pode ser desfeita.">
+      {{ csrf_campo() }}
+      <button class="btn btn-ghost btn-discreto-perigo" type="submit">Remover anúncio</button>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% if paginacao.pages > 1 %}
+<nav class="paginacao" aria-label="Paginação">
+  {% if paginacao.has_prev %}
+    <a class="btn btn-ghost btn-sm" href="{{ url_for(request.endpoint, pagina=paginacao.prev_num, **base_args) }}">← Anterior</a>
+  {% endif %}
+  {% for numero in paginacao.iter_pages() %}
+    {% if numero %}
+      <a class="pagina{{ ' ativa' if numero == paginacao.page }}" href="{{ url_for(request.endpoint, pagina=numero, **base_args) }}"
+         {% if numero == paginacao.page %}aria-current="page"{% endif %}>{{ numero }}</a>
+    {% else %}
+      <span class="reticencias" aria-hidden="true">…</span>
+    {% endif %}
+  {% endfor %}
+  {% if paginacao.has_next %}
+    <a class="btn btn-ghost btn-sm" href="{{ url_for(request.endpoint, pagina=paginacao.next_num, **base_args) }}">Próxima →</a>
+  {% endif %}
+</nav>
+{% endif %}

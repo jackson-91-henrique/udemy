@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Meus favoritos · {% endblock %}
+{% block conteudo %}
+<header class="cabecalho-pagina">
+  <div>
+    <p class="eyebrow">Sua lista</p>
+    <h1>Casas favoritas</h1>
+    <p class="muted">As casas que você salvou para rever depois.</p>
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('main.buscar') }}">Buscar mais casas</a>
+</header>
+
+{% if casas %}
+  <div class="grid-casas">
+    {% for casa in casas %}
+      {% include "partials/_casa_card.html" %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="vazio">
+    <h2>Nenhum favorito ainda</h2>
+    <p>Toque no coração de uma casa para salvá-la aqui.</p>
+    <a class="btn btn-primario" href="{{ url_for('main.buscar') }}">Encontrar casas</a>
+  </div>
+{% endif %}
+{% endblock %}

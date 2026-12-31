@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import badge_status, csrf_campo, imagem_capa %}
+{% block titulo %}Meu painel · {% endblock %}
+{% block conteudo %}
+<header class="cabecalho-pagina">
+  <div>
+    <p class="eyebrow">Painel do anunciante</p>
+    <h1>Olá, {{ current_user.primeiro_nome }}!</h1>
+    <p class="muted">Gerencie seus anúncios, fotos e a situação de cada casa.</p>
+  </div>
+  <a class="btn btn-primario btn-lg" href="{{ url_for('painel.nova_casa') }}">+ Anunciar nova casa</a>
+</header>
+
+<section class="stats" aria-label="Resumo dos seus anúncios">
+  <div class="stat"><span class="muted">Anúncios</span><strong>{{ stats.total }}</strong></div>
+  <div class="stat"><span class="muted">Para alugar</span><strong>{{ stats.disponiveis }}</strong></div>
+  <div class="stat"><span class="muted">Já alugadas</span><strong>{{ stats.alugadas }}</strong></div>
+  <div class="stat"><span class="muted">Visualizações</span><strong>{{ stats.visualizacoes }}</strong></div>
+</section>
+
+{% if casas %}
+  <div class="lista-casas">
+    {% for casa in casas %}
+      <article class="item-casa">
+        <a href="{{ url_for('main.casa_detalhe', casa_id=casa.id) }}" class="item-casa-imagem" tabindex="-1" aria-hidden="true">
+          {{ imagem_capa(casa) }}
+        </a>
+        <div class="item-casa-corpo">
+          <div>{{ badge_status(casa) }}</div>
+          <h3><a href="{{ url_for('main.casa_detalhe', casa_id=casa.id) }}">{{ casa.titulo }}</a></h3>
+          <p class="muted">
+            {{ casa.bairro or casa.localizacao or 'Sem localização' }} · {{ casa.valor_aluguel|moeda }}/mês ·
+            {{ casa.fotos|length }} {{ 'foto' if casa.fotos|length == 1 else 'fotos' }} ·
+            {{ casa.visualizacoes }} {{ 'visualização' if casa.visualizacoes == 1 else 'visualizações' }}
+          </p>
+
+          <div class="acoes-casa">
+            <a class="btn btn-secundario btn-sm" href="{{ url_for('painel.editar_casa', casa_id=casa.id) }}">Editar</a>
+
+            <form method="post" action="{{ url_for('painel.alterar_status', casa_id=casa.id) }}">
+              {{ csrf_campo() }}
+              <input type="hidden" name="next" value="{{ url_for('painel.minhas_casas') }}">
+              <input type="hidden" name="status" value="{{ 'alugada' if casa.status == 'disponivel' else 'disponivel' }}">
+              <button class="btn btn-ghost btn-sm" type="submit">
+                {{ 'Marcar como alugada' if casa.status == 'disponivel' else 'Voltar para alugar' }}
+              </button>
+            </form>
+
+            <form method="post" action="{{ url_for('painel.remover_casa', casa_id=casa.id) }}"
+                  data-confirmar="Remover o anúncio '{{ casa.titulo }}'? As fotos também serão apagadas. Essa ação não pode ser desfeita.">
+              {{ csrf_campo() }}
+              <button class="btn btn-ghost btn-sm btn-discreto-perigo" type="submit">Remover</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="vazio">
+    <h2>Você ainda não anunciou nenhuma casa</h2>
+    <p>Leva poucos minutos. Cadastre fotos, localização e telefone de contato.</p>
+    <a class="btn btn-primario btn-lg" href="{{ url_for('painel.nova_casa') }}">Anunciar agora</a>
+  </div>
+{% endif %}
+{% endblock %}
