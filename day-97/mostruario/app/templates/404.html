@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Página não encontrada{% endblock %}
+{% block content %}
+<section class="container result">
+  <h1>Página não encontrada</h1>
+  <p class="lead">O endereço pode estar errado, ou a foto foi retirada do catálogo.</p>
+  <p class="actions"><a class="btn" href="{{ url_for('web.home') }}">Voltar ao catálogo</a></p>
+</section>
+{% endblock %}

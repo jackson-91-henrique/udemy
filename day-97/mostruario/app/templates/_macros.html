@@ -1,0 +1,28 @@
+{% macro campo(field) -%}
+<div class="field{% if field.errors %} has-error{% endif %}">
+  {{ field.label(class_="field-label") }}
+  {{ field(class_="input") }}
+  {% for erro in field.errors %}
+  <p class="field-error">{{ erro }}</p>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro item_foto(foto) -%}
+<article class="item">
+  <a class="item-media" href="{{ url_for('web.photo_detail', slug=foto.slug) }}">
+    <img src="{{ url_for('static', filename=foto.image) }}" alt="{{ foto.title }}" width="1200" height="800" loading="lazy">
+  </a>
+  <p class="item-place">{{ foto.place.name }}</p>
+  <h3 class="item-title"><a href="{{ url_for('web.photo_detail', slug=foto.slug) }}">{{ foto.title }}</a></h3>
+  <div class="item-foot">
+    <span class="price">{{ foto.price_cents|brl }}</span>
+    <form method="post" action="{{ url_for('web.cart_add', photo_id=foto.id) }}" data-ajax-cart data-photo-id="{{ foto.id }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="quantidade" value="1">
+      <input type="hidden" name="next" value="{{ request.full_path }}">
+      <button class="btn btn-small" type="submit">Adicionar ao carrinho</button>
+    </form>
+  </div>
+</article>
+{%- endmacro %}

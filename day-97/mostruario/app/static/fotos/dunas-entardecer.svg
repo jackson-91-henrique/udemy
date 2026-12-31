@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Dunas ao entardecer">
+  <defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3a55"/>
+      <stop offset="0.5" stop-color="#e0685a"/>
+      <stop offset="1" stop-color="#f6b26b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#ceu)"/>
+  <circle cx="600" cy="500" r="95" fill="#ffe2a8"/>
+  <path d="M0 560 Q300 470 600 560 T1200 540 V800 H0 Z" fill="#d9854a"/>
+  <path d="M0 630 Q380 540 760 640 T1200 610 V800 H0 Z" fill="#b8613a"/>
+  <path d="M0 700 Q400 660 800 720 T1200 700 V800 H0 Z" fill="#7a3b2a"/>
+</svg>

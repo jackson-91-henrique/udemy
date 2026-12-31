@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Pagamento cancelado{% endblock %}
+{% block content %}
+<section class="container result">
+  <h1>Pagamento cancelado</h1>
+  <p class="lead">Nenhuma cobrança foi feita. Seus itens continuam no carrinho.</p>
+  <p class="actions">
+    <a class="btn" href="{{ url_for('web.cart') }}">Voltar ao carrinho</a>
+  </p>
+</section>
+{% endblock %}

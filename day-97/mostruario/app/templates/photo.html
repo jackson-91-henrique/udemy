@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_foto with context %}
+{% block title %}{{ photo.title }}{% endblock %}
+{% block content %}
+<section class="container product">
+  <p class="crumbs">
+    <a href="{{ url_for('web.home') }}">Catálogo</a> /
+    <a href="{{ url_for('web.home', lugar=photo.place.slug) }}">{{ photo.place.name }}</a> /
+    {{ photo.title }}
+  </p>
+
+  <div class="product-grid">
+    <figure class="product-media">
+      <img src="{{ url_for('static', filename=photo.image) }}" alt="{{ photo.title }}" width="1200" height="800">
+    </figure>
+
+    <div class="product-info">
+      <p class="place-line">{{ photo.place.name }}, {{ photo.place.state }}</p>
+      <h1>{{ photo.title }}</h1>
+      <p class="price-large">{{ photo.price_cents|brl }}</p>
+      <p>{{ photo.description }}</p>
+
+      <form class="buy" method="post" action="{{ url_for('web.cart_add', photo_id=photo.id) }}" data-ajax-cart data-photo-id="{{ photo.id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <div class="field">
+          <label class="field-label" for="quantidade">Quantidade</label>
+          <select id="quantidade" name="quantidade" class="input input-compact">
+            {% for n in range(1, max_quantity + 1) %}
+            <option value="{{ n }}">{{ n }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="btn btn-block" type="submit">Adicionar ao carrinho</button>
+      </form>
+
+      <ul class="perks">
+        <li>Download em alta resolução depois do pagamento</li>
+        <li>Pagamento feito na página segura do Stripe</li>
+        <li>Arquivo digital, sem envio físico</li>
+      </ul>
+    </div>
+  </div>
+
+  {% if related %}
+  <div class="related">
+    <h2>Mais de {{ photo.place.name }}</h2>
+    <div class="wall">
+      {% for item in related %}
+        {{ item_foto(item) }}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

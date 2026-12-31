@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Pedido nº {{ order.id }}{% endblock %}
+{% block content %}
+<section class="container result">
+  {% if order.status == 'paid' %}
+    <h1>Pagamento confirmado</h1>
+    <p class="lead">Obrigado pela compra. Suas fotos já estão disponíveis em Meus pedidos.</p>
+  {% elif order.status == 'review' %}
+    <h1>Pagamento em análise</h1>
+    <p class="lead">Recebemos o seu pagamento, mas ele precisa ser conferido antes da liberação. Os arquivos aparecerão em Meus pedidos assim que a conferência terminar.</p>
+  {% elif order.status == 'failed' %}
+    <h1>Pagamento não aprovado</h1>
+    <p class="lead">O banco não aprovou esta cobrança. Nenhum valor foi debitado. Você pode tentar outro cartão pelo carrinho.</p>
+  {% elif order.status == 'expired' %}
+    <h1>Pagamento expirado</h1>
+    <p class="lead">O prazo para pagar este pedido terminou. Os itens continuam no carrinho para uma nova tentativa.</p>
+  {% else %}
+    <h1>Pedido recebido</h1>
+    <p class="lead">Estamos aguardando a confirmação do pagamento. Atualize esta página em alguns instantes ou acompanhe o pedido em Meus pedidos.</p>
+  {% endif %}
+
+  <p class="actions">
+    <a class="btn" href="{{ url_for('web.orders') }}">Ver meus pedidos</a>
+    {% if order.status in ['failed', 'expired'] %}
+    <a class="btn btn-outline" href="{{ url_for('web.cart') }}">Voltar ao carrinho</a>
+    {% else %}
+    <a class="btn btn-outline" href="{{ url_for('web.home') }}">Continuar explorando</a>
+    {% endif %}
+  </p>
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import campo with context %}
+{% block title %}Entrar{% endblock %}
+{% block content %}
+<section class="auth">
+  <h1>Entrar</h1>
+  <p class="lead">Acesse sua conta para finalizar compras e baixar as fotos.</p>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ campo(form.email) }}
+    {{ campo(form.password) }}
+    <label class="check">
+      {{ form.remember_me() }}
+      <span>Manter conectado</span>
+    </label>
+    <button class="btn btn-block" type="submit">Entrar</button>
+  </form>
+  <p class="note">Ainda não tem conta? <a href="{{ url_for('web.register') }}">Criar conta</a></p>
+</section>
+{% endblock %}

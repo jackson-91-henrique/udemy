@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{% endblock %} | {{ site_name }}</title>
+  <meta name="description" content="Fotografias de paisagens naturais, vendidas em alta resolução.">
+  <link rel="icon" href="{{ url_for('static', filename='favicon/favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="{{ url_for('web.home') }}">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="32" height="32">
+        <span>{{ site_name }}</span>
+      </a>
+      <nav class="nav-links" aria-label="Principal">
+        <a href="{{ url_for('web.home') }}#catalogo">Catálogo</a>
+        <a href="{{ url_for('web.cart') }}">Carrinho (<span data-cart-count>{{ cart_count }}</span>)</a>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('web.orders') }}">Meus pedidos</a>
+          <form method="post" action="{{ url_for('web.logout') }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="link-button" type="submit">Sair</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('web.login') }}">Entrar</a>
+          <a class="btn btn-small" href="{{ url_for('web.register') }}">Criar conta</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% if stripe_modo == 'teste' %}
+  <p class="aviso-modo" role="note">Modo de teste: nenhuma cobrança real é feita. Use um cartão de teste do Stripe.</p>
+  {% endif %}
+
+  {% with mensagens = get_flashed_messages(with_categories=true) %}
+    {% if mensagens %}
+    <div class="avisos" role="status">
+      {% for categoria, texto in mensagens %}
+      <p class="flash flash-{{ categoria }}">{{ texto }}</p>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <main id="conteudo">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <p>© {{ current_year }} {{ site_name }}. Pagamentos processados pela Stripe.</p>
+      <p class="footer-links">
+        <a href="{{ url_for('web.home') }}">Catálogo</a>
+        <a href="{{ url_for('web.orders') }}">Minha conta</a>
+      </p>
+    </div>
+  </footer>
+
+  <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</body>
+</html>

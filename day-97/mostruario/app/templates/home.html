@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_foto with context %}
+{% block title %}Catálogo{% endblock %}
+{% block content %}
+{% set destaque = featured[0] if featured else None %}
+
+<section class="container hero">
+  <div class="hero-text">
+    <h1>Lugares naturais, fotografados com calma.</h1>
+    <p class="lead">Uma seleção de paisagens do Brasil e do mundo, vendidas em alta resolução. Escolha a foto, pague com segurança e baixe o arquivo assim que o pagamento for confirmado.</p>
+    <div class="actions">
+      <a class="btn" href="#catalogo">Ver o catálogo</a>
+      {% if destaque %}
+      <a class="btn btn-outline" href="{{ url_for('web.photo_detail', slug=destaque.slug) }}">Ver destaque</a>
+      {% endif %}
+    </div>
+  </div>
+  {% if destaque %}
+  <figure class="hero-figure">
+    <img src="{{ url_for('static', filename=destaque.image) }}" alt="{{ destaque.title }}" width="1200" height="800">
+    <figcaption>
+      <span>{{ destaque.title }}</span>
+      <span>{{ destaque.place.name }}</span>
+    </figcaption>
+  </figure>
+  {% endif %}
+</section>
+
+<section class="container section" id="catalogo">
+  <div class="section-head">
+    <h2>{{ current_place.name if current_place else 'Todos os lugares' }}</h2>
+    <p class="muted-text">{{ photos|length }} {{ 'foto' if photos|length == 1 else 'fotos' }}</p>
+  </div>
+
+  {% if current_place %}
+  <p class="place-intro">{{ current_place.description }}</p>
+  {% endif %}
+
+  <nav class="places" aria-label="Filtrar por lugar">
+    <a href="{{ url_for('web.home') }}#catalogo"{% if not current_place %} aria-current="page"{% endif %}>Todos</a>
+    {% for place in places %}
+    <a href="{{ url_for('web.home', lugar=place.slug) }}#catalogo"{% if current_place and current_place.id == place.id %} aria-current="page"{% endif %}>{{ place.name }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if photos %}
+  <div class="wall">
+    {% for photo in photos %}
+      {{ item_foto(photo) }}
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">Ainda não há fotos neste lugar.</p>
+  {% endif %}
+</section>
+
+<section class="container section steps-section">
+  <div class="steps">
+    <div>
+      <h3>Escolha a foto</h3>
+      <p>Filtre por lugar, veja os detalhes e adicione quantas unidades quiser ao carrinho.</p>
+    </div>
+    <div>
+      <h3>Pague com segurança</h3>
+      <p>O pagamento acontece na página do Stripe. Os dados do cartão não passam pelo nosso servidor.</p>
+    </div>
+    <div>
+      <h3>Baixe em alta resolução</h3>
+      <p>Quando o pagamento for confirmado, o arquivo aparece em Meus pedidos.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Erro interno{% endblock %}
+{% block content %}
+<section class="container result">
+  <h1>Algo deu errado</h1>
+  <p class="lead">Tente novamente em instantes. Se o problema continuar, verifique o terminal onde o site está rodando.</p>
+  <p class="actions"><a class="btn" href="{{ url_for('web.home') }}">Voltar ao catálogo</a></p>
+</section>
+{% endblock %}

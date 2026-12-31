@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Carrinho{% endblock %}
+{% block content %}
+<section class="container section-tight">
+  <h1>Carrinho</h1>
+
+  {% if not stripe_ativo %}
+  <p class="notice">Os pagamentos ainda não estão ativos. Defina STRIPE_SECRET_KEY no arquivo .env para testar a compra.</p>
+  {% endif %}
+
+  {% if lines %}
+  <div class="cart-layout">
+    <div class="cart-list">
+      {% for line in lines %}
+      <article class="cart-row">
+        <img src="{{ url_for('static', filename=line.photo.image) }}" alt="{{ line.photo.title }}" width="150" height="100">
+        <div>
+          <h3><a href="{{ url_for('web.photo_detail', slug=line.photo.slug) }}">{{ line.photo.title }}</a></h3>
+          <p class="muted-text">{{ line.photo.place.name }}, {{ line.photo.price_cents|brl }} cada</p>
+          <div class="cart-actions">
+            <form class="inline" method="post" action="{{ url_for('web.cart_update', photo_id=line.photo.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <label class="sr-only" for="qtd-{{ line.photo.id }}">Quantidade de {{ line.photo.title }}</label>
+              <select id="qtd-{{ line.photo.id }}" name="quantidade" class="input input-compact">
+                {% for n in range(1, max_quantity + 1) %}
+                <option value="{{ n }}"{% if n == line.quantity %} selected{% endif %}>{{ n }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn-text" type="submit">Atualizar</button>
+            </form>
+            <form class="inline" method="post" action="{{ url_for('web.cart_remove', photo_id=line.photo.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn-text" type="submit">Remover</button>
+            </form>
+          </div>
+        </div>
+        <p class="subtotal">{{ line.subtotal_cents|brl }}</p>
+      </article>
+      {% endfor %}
+    </div>
+
+    <aside class="summary">
+      <div class="summary-row"><span>Itens</span><span>{{ cart_count }}</span></div>
+      <div class="summary-total"><span>Total</span><span>{{ total|brl }}</span></div>
+
+      {% if current_user.is_authenticated %}
+      <form method="post" action="{{ url_for('web.checkout') }}" data-once>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-block" type="submit">Finalizar compra</button>
+      </form>
+      {% else %}
+      <a class="btn btn-block" href="{{ url_for('web.login', next=url_for('web.cart')) }}">Entrar para finalizar</a>
+      <p class="note">Ainda não tem conta? <a href="{{ url_for('web.register') }}">Criar conta</a></p>
+      {% endif %}
+
+      <p class="note">Você será levado à página segura do Stripe para concluir o pagamento.</p>
+
+      {% if stripe_modo == 'teste' %}
+      <section class="cartoes-teste" aria-labelledby="cartoes-titulo">
+        <h2 id="cartoes-titulo">Cartões de teste</h2>
+        <p class="note">Use um destes números na página do Stripe. Validade: qualquer data futura. CVC: 123. Nome e CEP: qualquer valor válido.</p>
+        <ul class="cartoes-lista">
+          {% for cartao in cartoes_teste %}
+          <li>
+            <div>
+              <code>{{ cartao.numero[0:4] }} {{ cartao.numero[4:8] }} {{ cartao.numero[8:12] }} {{ cartao.numero[12:16] }}</code>
+              <span class="note">{{ cartao.descricao }}</span>
+            </div>
+            <button class="btn-text" type="button" data-copiar="{{ cartao.numero }}">Copiar</button>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+  {% else %}
+  <div class="empty">
+    <p>Seu carrinho está vazio.</p>
+    <p><a class="btn" href="{{ url_for('web.home') }}#catalogo">Ver o catálogo</a></p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

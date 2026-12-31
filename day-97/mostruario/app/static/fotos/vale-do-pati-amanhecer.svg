@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Vale do Pati ao amanhecer">
+  <defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c4a66"/>
+      <stop offset="0.55" stop-color="#e8a46a"/>
+      <stop offset="1" stop-color="#f7dcae"/>
+    </linearGradient>
+    <linearGradient id="serra" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#557a62"/>
+      <stop offset="1" stop-color="#25402f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#ceu)"/>
+  <circle cx="860" cy="330" r="72" fill="#fff4da"/>
+  <path d="M0 430 L140 300 L260 380 L420 240 L560 370 L700 280 L860 420 L1000 300 L1200 410 V800 H0 Z" fill="#4f7060" opacity="0.8"/>
+  <path d="M0 520 L200 430 L360 500 L520 400 L700 510 L880 430 L1060 520 L1200 470 V800 H0 Z" fill="url(#serra)"/>
+  <path d="M0 640 Q300 580 600 630 T1200 620 V800 H0 Z" fill="#1b2e23"/>
+  <path d="M540 800 Q610 700 700 650 Q735 630 760 800 Z" fill="#8fbfd1" opacity="0.7"/>
+</svg>
