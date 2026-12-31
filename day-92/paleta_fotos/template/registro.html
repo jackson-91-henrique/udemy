@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Registrar{% endblock %}
+{% block conteudo %}
+<section class="form-card">
+  <h1>Criar conta</h1>
+  <p class="lead">O cadastro é opcional. Você pode usar o site sem conta.</p>
+  {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
+  <form method="post">
+    <label>Nome <input type="text" name="nome" required></label>
+    <label>E-mail <input type="email" name="email" required></label>
+    <label>Senha (mín. 6 caracteres) <input type="password" name="senha" minlength="6" required></label>
+    <button class="btn" type="submit">Registrar</button>
+  </form>
+  <p>Já tem conta? <a href="{{ url_for('web.entrar') }}">Entrar</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block conteudo %}
+{% macro cartao_salvo(p) %}
+<article class="paleta" data-id="{{ p.id }}">
+  <header>
+    <h3>{{ p.nome }}</h3>
+    <label class="escolha"><input type="checkbox" class="sel-conjunto" value="{{ p.id }}"> Selecionar conjunto</label>
+  </header>
+  <div class="swatches">
+    {% for cor in p.cores %}
+    <div class="item-cor">
+      <button class="swatch" type="button" data-hex="{{ cor }}" style="background: {{ cor }};" title="Copiar {{ cor }}"><span>{{ cor }}</span></button>
+      <label class="escolha"><input type="checkbox" class="sel-cor" value="{{ cor }}"> Selecionar</label>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="acoes">
+    <button class="btn secundario btn-apagar-cartao" type="button" disabled>Apagar cores selecionadas</button>
+  </div>
+</article>
+{% endmacro %}
+
+{% macro cartao_pronta(p) %}
+<article class="paleta">
+  <header>
+    <h3>{{ p.nome }}</h3>
+    <span class="origem">pronta</span>
+  </header>
+  <div class="swatches">
+    {% for cor in p.cores %}
+    <button class="swatch" type="button" data-hex="{{ cor }}" style="background: {{ cor }};" title="Copiar {{ cor }}"><span>{{ cor }}</span></button>
+    {% endfor %}
+  </div>
+</article>
+{% endmacro %}
+
+<section class="upload">
+  <h1>Descubra as cores de qualquer foto.</h1>
+  <p class="lead">Envie uma imagem e veja as cores distintas nela, inclusive as dos degradês. Clique em uma faixa para copiar o HEX. Escolha as cores que quer guardar ou salve o conjunto inteiro. Não precisa de conta.</p>
+
+  <form id="form-upload">
+    <label id="area-upload" class="drop-area">
+      <input id="input-imagem" type="file" name="imagem" accept="image/*" hidden>
+      <span>Clique aqui ou arraste uma imagem</span>
+    </label>
+    <label class="ajuste">
+      <span>Diferença mínima entre cores: <output id="valor-tolerancia">30</output></span>
+      <input type="range" name="tolerancia" min="5" max="100" value="30" oninput="document.getElementById('valor-tolerancia').textContent = this.value">
+      <small>Quanto menor o valor, mais cores aparecem. Use para chegar à quantidade que você quer.</small>
+    </label>
+    <button class="btn" type="submit">Extrair cores</button>
+  </form>
+  <p id="mensagem" class="mensagem" role="status"></p>
+</section>
+
+<section id="resultado" class="resultado" hidden>
+  <img id="preview" alt="Imagem enviada">
+  <div>
+    <div id="cores-extraidas" class="faixas"></div>
+    <div class="acoes">
+      <button id="btn-salvar-escolhidas" class="btn secundario" type="button" disabled>Salvar escolhidas</button>
+      <button id="btn-salvar-conjunto" class="btn" type="button">Salvar conjunto</button>
+    </div>
+  </div>
+</section>
+
+<section class="secao">
+  <h2>Cores salvas</h2>
+  <div id="cores-salvas" class="lista-cores">
+    {% for hex in cores_salvas %}
+    <div class="item-salvo" data-hex="{{ hex }}">
+      <button class="swatch" type="button" data-hex="{{ hex }}" style="background: {{ hex }};" title="Copiar {{ hex }}"><span>{{ hex }}</span></button>
+      <label class="escolha"><input type="checkbox" class="sel-hex" value="{{ hex }}"> Selecionar</label>
+    </div>
+    {% else %}
+    <p id="vazio-cores" class="vazio">Nenhuma cor salva ainda.</p>
+    {% endfor %}
+  </div>
+  <div class="acoes">
+    <button id="btn-apagar-cores" class="btn secundario" type="button" disabled>Apagar cores selecionadas</button>
+  </div>
+</section>
+
+<section class="secao">
+  <h2>Paletas salvas</h2>
+  <div id="lista-salvas">
+    {% for p in paletas_salvas %}
+    {{ cartao_salvo(p) }}
+    {% else %}
+    <p id="vazio-paletas" class="vazio">Nenhuma paleta salva ainda. Extraia cores de uma foto e clique em "Salvar conjunto".</p>
+    {% endfor %}
+  </div>
+  <div class="acoes">
+    <button id="btn-apagar-conjuntos" class="btn secundario" type="button" disabled>Apagar conjuntos selecionados</button>
+  </div>
+</section>
+
+<section class="secao">
+  <h2>Paletas prontas</h2>
+  <div id="lista-prontas">
+    {% for p in paletas_prontas %}
+    {{ cartao_pronta(p) }}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
