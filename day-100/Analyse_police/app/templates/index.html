@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block titulo %}Início{% endblock %}
+
+{% block conteudo %}
+<section class="hero">
+  <div class="hero-texto">
+    <p class="etiqueta">Dia 100 · Portfólio de dados</p>
+    <h1>Analyse Police</h1>
+    <p class="lead">
+      Mortes causadas por policiais em serviço nos Estados Unidos entre {{ d.periodo.inicio }} e {{ d.periodo.fim }},
+      cruzadas com dados do Censo americano sobre pobreza, escolaridade e composição racial.
+    </p>
+    <div class="acoes">
+      <a class="botao" href="{{ url_for('web.analise') }}">Ver a análise completa</a>
+    </div>
+  </div>
+</section>
+
+<section class="kpis" aria-label="Números principais">
+  <div class="kpi">
+    <span class="kpi-valor">{{ d.total_mortes|numero }}</span>
+    <p>pessoas mortas por policiais</p>
+  </div>
+  <div class="kpi">
+    <span class="kpi-valor">{{ d.percentual_homens|percentual }}</span>
+    <p>eram homens</p>
+  </div>
+  <div class="kpi">
+    <span class="kpi-valor">{{ d.percentual_menores_25|percentual }}</span>
+    <p>tinham menos de 25 anos</p>
+  </div>
+  <div class="kpi">
+    <span class="kpi-valor">{{ d.percentual_armado|percentual }}</span>
+    <p>estavam armadas ou com algum objeto (casos com informação)</p>
+  </div>
+  <div class="kpi">
+    <span class="kpi-valor">{{ d.percentual_doenca_mental|percentual }}</span>
+    <p>tinham sinais de doença mental</p>
+  </div>
+</section>
+
+<section class="secao">
+  <h2>Destaques</h2>
+  <div class="grade-2">
+    <div class="cartao destaque">
+      <h3>Pobreza e escolaridade</h3>
+      <p>
+        Maior taxa média de pobreza: <strong>{{ d.estado_mais_pobre.estado }}</strong>
+        ({{ d.estado_mais_pobre.valor|percentual }}). Menor: <strong>{{ d.estado_menos_pobre.estado }}</strong>
+        ({{ d.estado_menos_pobre.valor|percentual }}).
+      </p>
+      <p>
+        A correlação entre pobreza e conclusão do ensino médio é de
+        <strong>r = {{ d.correlacao_pobreza_ensino|numero(2) }}</strong>: quanto maior a pobreza, menor a escolaridade.
+      </p>
+    </div>
+    <div class="cartao destaque">
+      <h3>Quem e onde</h3>
+      <p>
+        <strong>{{ d.raca_mais_mortes.raca }}</strong> é o grupo com mais casos
+        ({{ d.raca_mais_mortes.percentual|percentual }} dos casos com informação de raça).
+      </p>
+      <p>
+        <strong>{{ d.cidade_mais_mortes.cidade }} ({{ d.cidade_mais_mortes.estado }})</strong> lidera o ranking de cidades
+        com {{ d.cidade_mais_mortes.mortes }} mortes, e <strong>{{ d.estado_mais_mortes.estado }}</strong>
+        é o estado com mais casos ({{ d.estado_mais_mortes.mortes }}).
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="secao">
+  <h2>Quer ver os gráficos?</h2>
+  <p class="lead">
+    A página de análise tem oito seções, uma para cada pergunta do notebook, com os gráficos e a resposta de cada uma.
+  </p>
+  <div class="acoes">
+    <a class="botao botao-secundario" href="{{ url_for('web.analise') }}">Ir para a análise</a>
+  </div>
+</section>
+{% endblock %}

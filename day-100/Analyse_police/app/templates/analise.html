@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m %}
+{% block titulo %}Análise{% endblock %}
+
+{% block conteudo %}
+<section class="cabecalho-pagina">
+  <p class="etiqueta">Perguntas do notebook “Fatal Force”</p>
+  <h1>Análise das mortes causadas pela polícia</h1>
+  <p class="lead">
+    Cada seção responde a uma pergunta do roteiro. Os números vêm da API em <code>/api/graficos/…</code>
+    e os gráficos são desenhados com Plotly. Mais detalhes em <code>docs/METODOLOGIA.md</code>.
+  </p>
+  <nav class="indice" aria-label="Seções">
+    <a href="#pobreza">Pobreza e ensino</a>
+    <a href="#racial">Composição racial</a>
+    <a href="#vitimas">Vítimas</a>
+    <a href="#idade">Idade</a>
+    <a href="#armas">Armas</a>
+    <a href="#cidades">Cidades</a>
+    <a href="#mapa">Mapa</a>
+    <a href="#tempo">Tempo</a>
+  </nav>
+</section>
+
+<section id="pobreza" class="secao">
+  <h2>1. Pobreza e conclusão do ensino médio</h2>
+  <div class="grade-2">
+    {% call m.cartao_grafico('Taxa de pobreza por estado', 'Do maior para o menor. Média das cidades de cada estado.', 'pobreza-estados') %}
+      <strong>Resposta:</strong> a maior taxa é de {{ d.estado_mais_pobre.estado }} ({{ d.estado_mais_pobre.valor|percentual }}) e a menor é de {{ d.estado_menos_pobre.estado }} ({{ d.estado_menos_pobre.valor|percentual }}).
+    {% endcall %}
+    {% call m.cartao_grafico('Conclusão do ensino médio por estado', 'Do menor para o maior (pessoas com 25 anos ou mais).', 'ensino-estados') %}
+      <strong>Resposta:</strong> a menor taxa é de {{ d.estado_menor_ensino.estado }} ({{ d.estado_menor_ensino.valor|percentual }}) e a maior é de {{ d.estado_maior_ensino.estado }} ({{ d.estado_maior_ensino.valor|percentual }}).
+    {% endcall %}
+  </div>
+  <div class="grade-2">
+    {% call m.cartao_grafico('Pobreza × ensino médio (dois eixos)', 'Estados ordenados pela pobreza. Eixo esquerdo: pobreza. Eixo direito: escolaridade.', 'pobreza-ensino-linha') %}
+      Quando uma linha sobe, a outra tende a cair.
+    {% endcall %}
+    {% call m.cartao_grafico('Dispersão com regressão linear', 'Cada ponto é um estado. A reta mostra a tendência.', 'pobreza-ensino-dispersao') %}
+      <strong>Resposta:</strong> correlação de Pearson r = {{ d.correlacao_pobreza_ensino|numero(2) }}, uma relação negativa e forte.
+    {% endcall %}
+  </div>
+</section>
+
+<section id="racial" class="secao">
+  <h2>2. Composição racial dos estados</h2>
+  {% call m.cartao_grafico('Participação de cada grupo na população', 'Média, entre as cidades de cada estado, da participação de cada grupo no Censo. Hispânicos são uma origem, não uma raça, e aparecem também nas outras categorias.', 'composicao-racial', altura='lg') %}
+    Os estados estão ordenados pela participação de brancos.
+  {% endcall %}
+</section>
+
+<section id="vitimas" class="secao">
+  <h2>3. Vítimas: raça, gênero e saúde mental</h2>
+  <div class="grade-2">
+    {% call m.cartao_grafico('Mortes por raça (total)', 'Quantidade de pessoas mortas em cada grupo.', 'mortes-raca', variante='barras') %}
+      <strong>Resposta:</strong> {{ d.raca_mais_mortes.raca }} é o grupo com mais casos ({{ d.raca_mais_mortes.mortes|numero }}), com {{ d.raca_mais_mortes.percentual|percentual }} dos casos que têm informação de raça. Os casos sem essa informação aparecem como “Não informado”.
+    {% endcall %}
+    {% call m.cartao_grafico('Mortes por raça (proporção)', 'Gráfico de rosca com a parcela de cada grupo.', 'mortes-raca', variante='rosca') %}
+      Use o gráfico de barras para comparar quantidades e o de rosca para ver as proporções.
+    {% endcall %}
+  </div>
+  <div class="grade-2">
+    {% call m.cartao_grafico('Homens e mulheres', 'Quantidade de mortes por gênero.', 'mortes-genero') %}
+      <strong>Resposta:</strong> homens são {{ d.percentual_homens|percentual }} das pessoas mortas. Por isso, comparações entre gêneros têm uma amostra feminina pequena.
+    {% endcall %}
+    {% call m.cartao_grafico('Sinais de doença mental', 'Casos em que o levantamento registrou sinais de doença mental.', 'doenca-mental', variante='rosca') %}
+      <strong>Resposta:</strong> {{ d.percentual_doenca_mental|percentual }} das pessoas tinham sinais de doença mental registrados.
+    {% endcall %}
+  </div>
+</section>
+
+<section id="idade" class="secao">
+  <h2>4. Idade das pessoas mortas</h2>
+  <div class="grade-2">
+    {% call m.cartao_grafico('Distribuição das idades', 'Histograma (faixas de 5 anos) com estimativa de densidade (KDE).', 'idade-histograma') %}
+      <strong>Resposta:</strong> a mediana é de {{ d.idade_mediana|numero }} anos e {{ d.percentual_menores_25|percentual }} das pessoas tinham menos de 25 anos.
+    {% endcall %}
+    {% call m.cartao_grafico('Idade por raça (KDE)', 'Uma curva por grupo. Grupos com menos de 5 casos ficam de fora.', 'idade-raca') %}
+      <strong>Resposta:</strong> as medianas são de {{ d.mediana_idade_por_raca.Branca|numero }} anos para pessoas brancas e {{ d.mediana_idade_por_raca.Negra|numero }} anos para pessoas negras. As curvas mostram diferença de idade entre os grupos.
+    {% endcall %}
+  </div>
+  {% call m.cartao_grafico('Idade por gênero e tipo de morte', 'Gráfico de caixa (boxplot). A linha no meio é a mediana.', 'idade-modo-genero', altura='lg') %}
+    Quase todas as mortes foram por tiro, em homens e mulheres. As caixas mostram que a faixa etária é parecida entre os dois gêneros.
+  {% endcall %}
+</section>
+
+<section id="armas" class="secao">
+  <h2>5. Armas: as pessoas estavam armadas?</h2>
+  <div class="grade-2">
+    {% call m.cartao_grafico('Categorias de arma', 'Agrupamento do texto livre registrado em cada caso.', 'armas', variante='categorias') %}
+      <strong>Resposta:</strong> entre os {{ d.base_armas|numero }} casos com informação, {{ d.percentual_armado|percentual }} estavam armados (inclui veículos e brinquedos) e {{ d.percentual_arma_de_fogo|percentual }} tinham arma de fogo. {{ d.percentual_desarmado|percentual }} estavam desarmados.
+    {% endcall %}
+    {% call m.cartao_grafico('Tipos de arma mais comuns', 'Top 12 tipos. Desarmados e casos indeterminados ficam de fora.', 'armas', variante='tipos') %}
+      Arma de fogo e faca são os dois tipos mais frequentes.
+    {% endcall %}
+  </div>
+</section>
+
+<section id="cidades" class="secao">
+  <h2>6. Em quais cidades acontecem mais mortes?</h2>
+  <div class="grade-2">
+    {% call m.cartao_grafico('Top 10 cidades com mais mortes', 'Ranking por número de casos.', 'top-cidades') %}
+      <strong>Resposta:</strong> {{ d.cidade_mais_mortes.cidade }} ({{ d.cidade_mais_mortes.estado }}) lidera com {{ d.cidade_mais_mortes.mortes }} mortes.
+    {% endcall %}
+    {% call m.cartao_grafico('Raça nas mortes × raça na população (top 10)', 'Índice = participação nas mortes ÷ participação no Censo. 1,0 significa proporção igual. Acima de 1 (vermelho) = aparece mais nas mortes; abaixo de 1 (azul) = aparece menos.', 'raca-cidades', altura='lg') %}
+      Comparação de proporções, não de taxas por habitante, porque o Censo deste conjunto não traz a população absoluta de cada grupo.
+    {% endcall %}
+  </div>
+</section>
+
+<section id="mapa" class="secao">
+  <h2>7. Mapa dos estados mais afetados</h2>
+  {% call m.cartao_grafico('Mortes por estado', 'Número absoluto de casos. DC não aparece no mapa, mas está nas outras análises.', 'mapa-estados', altura='lg') %}
+    <strong>Resposta:</strong> {{ d.estado_mais_mortes.estado }} tem mais casos ({{ d.estado_mais_mortes.mortes|numero }}). A correlação entre o número de mortes e a pobreza entre os estados é de r = {{ d.correlacao_mortes_pobreza|numero(2) }}, ou seja, fraca. Os estados com mais mortes não são, em geral, os mais pobres.
+  {% endcall %}
+</section>
+
+<section id="tempo" class="secao">
+  <h2>8. Mortes ao longo do tempo</h2>
+  {% call m.cartao_grafico('Mortes por mês com média móvel de 3 meses', 'A linha vermelha suaviza as oscilações mensais.', 'tendencia-mensal', altura='lg') %}
+    <strong>Resposta:</strong> a média é de {{ d.media_mensal|numero(1) }} mortes por mês. O pico foi em {{ d.mes_maximo.rotulo }} ({{ d.mes_maximo.mortes }} casos). 2015 e 2016 têm volumes parecidos, e 2017 tem dados apenas até julho, por isso o total anual cai.
+  {% endcall %}
+</section>
+
+<section class="secao epilogo">
+  <h2>Epílogo</h2>
+  <p>
+    Depois de analisar os dados, compare com a análise do próprio
+    <a href="https://www.washingtonpost.com/graphics/investigations/police-shootings-database/" target="_blank" rel="noopener">The Washington Post</a>.
+  </p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vendor/plotly.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/graficos.js') }}" defer></script>
+{% endblock %}

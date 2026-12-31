@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block titulo %}Erro {{ codigo }}{% endblock %}
+
+{% block conteudo %}
+<section class="cabecalho-pagina">
+  <p class="etiqueta">Erro {{ codigo }}</p>
+  <h1>{{ mensagem }}</h1>
+  <p class="lead">Confira o endereço ou volte para a página inicial.</p>
+  <div class="acoes">
+    <a class="botao" href="{{ url_for('web.index') }}">Voltar ao início</a>
+  </div>
+</section>
+{% endblock %}

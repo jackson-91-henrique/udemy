@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Analyse Police: mortes causadas por policiais nos EUA cruzadas com dados do Censo americano.">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>{% block titulo %}Início{% endblock %} · Analyse Police</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <nav class="container nav" aria-label="Principal">
+      <a class="marca" href="{{ url_for('web.index') }}">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="36" height="36">
+        <span>Analyse <strong>Police</strong></span>
+      </a>
+      <ul class="menu">
+        <li><a href="{{ url_for('web.index') }}" class="{% if request.endpoint == 'web.index' %}ativo{% endif %}">Início</a></li>
+        <li><a href="{{ url_for('web.analise') }}" class="{% if request.endpoint == 'web.analise' %}ativo{% endif %}">Análise</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container conteudo">
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    <div class="container">
+      <p>Dados: The Washington Post (mortes causadas por policiais em serviço, de 2015 a 2017) e Censo dos EUA (2015). Projeto de estudo.</p>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

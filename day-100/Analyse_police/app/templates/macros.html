@@ -1,0 +1,19 @@
+{#- Cartão com um gráfico carregado pela API e desenhado pelo static/js/graficos.js.
+    Uso:  {% call m.cartao_grafico('Título', 'Subtítulo', 'nome-da-api', altura='md') %}texto da resposta{% endcall %}
+    'nome' precisa ser uma chave de GRAFICOS em app/api/routes.py. -#}
+{% macro cartao_grafico(titulo, texto, nome, variante='', altura='md') -%}
+<article class="cartao grafico-cartao">
+  <header class="grafico-cabeca">
+    <h3>{{ titulo }}</h3>
+    {% if texto %}<p class="muted">{{ texto }}</p>{% endif %}
+  </header>
+  <div class="grafico grafico-{{ altura }} carregando"
+       data-grafico="{{ nome }}"
+       data-url="{{ url_for('api.grafico', nome=nome) }}"
+       {% if variante %}data-variante="{{ variante }}"{% endif %}
+       role="img" aria-label="{{ titulo }}">
+    <span class="estado-grafico">Carregando gráfico…</span>
+  </div>
+  {% if caller is defined %}<div class="comentario">{{ caller() }}</div>{% endif %}
+</article>
+{%- endmacro %}
