@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<main class="game-wrapper" data-scores-url="{{ url_for('api.list_scores') }}">
+  <header class="hud">
+    <h1 class="logo">SPACE <span>INVADERS</span></h1>
+    <div class="stats">
+      <div class="stat"><span>Pontos</span><strong id="score">0</strong></div>
+      <div class="stat"><span>Vidas</span><strong id="lives">3</strong></div>
+      <div class="stat"><span>Recorde</span><strong id="best">0</strong></div>
+    </div>
+  </header>
+
+  <section class="screen">
+    <canvas id="game" width="800" height="600" aria-label="Tela do jogo Space Invaders"></canvas>
+    <div class="overlay" id="overlay">
+      <h2 id="overlay-title">Space Invaders</h2>
+      <p id="overlay-text"></p>
+      <button class="btn" id="start-btn" type="button">Iniciar jogo</button>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <h3>Seu nome</h3>
+    <input id="player-name" type="text" maxlength="20" placeholder="Anônimo" autocomplete="off">
+    <p class="hint" id="save-status"></p>
+    <h3>Ranking</h3>
+    <ol class="leaderboard" id="leaderboard"><li>Carregando…</li></ol>
+  </aside>
+</main>
+{% endblock %}
