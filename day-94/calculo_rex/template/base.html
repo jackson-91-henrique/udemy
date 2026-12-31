@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" data-pagina="{{ pagina or '' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{% endblock %} · Rex Automatizado</title>
+  <meta name="description" content="Bot em Python que joga o Jogo do Dinossauro do Google com visão computacional (Pillow) e pyautogui.">
+  <link rel="icon" href="{{ url_for('static', filename='favicon/favicon.svg') }}" type="image/svg+xml">
+  <link rel="icon" href="{{ url_for('static', filename='favicon/favicon.ico') }}" sizes="any">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon/apple-touch-icon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <div class="container barra">
+      <a class="marca" href="{{ url_for('web.inicio') }}">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="34" height="34">
+        <span>Rex <b>Automatizado</b></span>
+      </a>
+      <nav class="menu">
+        <a href="{{ url_for('web.inicio') }}" class="{{ 'ativo' if pagina == 'inicio' }}">Início</a>
+        <a href="{{ url_for('web.jogar') }}" class="{{ 'ativo' if pagina == 'jogar' }}">Jogar</a>
+        <a href="{{ url_for('web.historico') }}" class="{{ 'ativo' if pagina == 'historico' }}">Histórico</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    <div class="container">Projeto Dia 94 · Automatize o Jogo do Dinossauro · Flask, Pillow e pyautogui</div>
+  </footer>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

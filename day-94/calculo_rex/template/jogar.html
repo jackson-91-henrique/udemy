@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block titulo %}Jogar{% endblock %}
+{% block conteudo %}
+<section class="cabecalho-pagina compacta">
+  <h1>Jogar com o <span class="gradiente">Rex</span></h1>
+  <p>Os botões ficam na coluna à direita do jogo, sempre à vista ao rolar a página. Use-os <strong>nesta ordem</strong>: começar, pausar, calibrar e só então ligar o bot.</p>
+</section>
+
+<div class="area-jogo">
+  <div class="coluna-jogo">
+    <section class="card jogo-card">
+      <div class="tela-jogo">
+        <iframe id="jogo" src="{{ jogo_url }}" title="Jogo do Dinossauro do Google" scrolling="no"></iframe>
+
+        <div class="overlay" id="overlay" hidden>
+          <div class="overlay-banner">
+            <div>
+              <strong id="passo-titulo">Clique 1 de 3</strong>
+              <span id="passo-texto">Clique no topo da cabeça do dinossauro.</span>
+            </div>
+            <button type="button" class="btn btn-secundario" id="cancelar-calibracao">Cancelar</button>
+          </div>
+          <div class="mira mira-h" id="mira-h"></div>
+          <div class="mira mira-v" id="mira-v"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="card assistente">
+    <h2>Passo a passo</h2>
+    <p id="instrucao" class="instrucao"></p>
+    <ol class="passos">
+      <li class="passo" data-passo="1">
+        <div class="passo-cabeca"><span class="numero">1</span><strong>Começar o jogo</strong></div>
+        <p class="muted">Botão "Começar o jogo", à direita do jogo. O dinossauro começa a correr.</p>
+      </li>
+      <li class="passo" data-passo="2">
+        <div class="passo-cabeca"><span class="numero">2</span><strong>Pausar o jogo</strong></div>
+        <p class="muted">Com o dinossauro no chão, clique em "Pausar o jogo". O botão tira o foco do jogo, e ele pausa.</p>
+      </li>
+      <li class="passo" data-passo="3" id="calibracao">
+        <div class="passo-cabeca"><span class="numero">3</span><strong>Calibrar a área do jogo</strong></div>
+        <p class="muted" id="texto-calibracao">Três cliques no dinossauro parado.</p>
+      </li>
+      <li class="passo" data-passo="4">
+        <div class="passo-cabeca"><span class="numero">4</span><strong>Ligar o bot</strong></div>
+        <p class="muted">Marque o AI/Bot Mode, à direita do jogo, logo abaixo dos botões. Desmarcar para o bot. A calibração fica salva.</p>
+      </li>
+    </ol>
+  </aside>
+
+  <section class="card painel-controles" aria-label="Controles do bot">
+      <button type="button" class="btn btn-primario" id="btn-comecar">Começar o jogo</button>
+      <button type="button" class="btn btn-secundario" id="btn-pausar">Pausar o jogo</button>
+      <button type="button" class="btn btn-secundario" id="iniciar-calibracao">Calibrar área do jogo</button>
+      <button type="button" class="btn btn-secundario" id="ver-previa">Ver o que o bot enxerga</button>
+      <label class="switch-linha" id="linha-bot">
+        <span class="switch">
+          <input type="checkbox" id="modo-bot" role="switch" aria-label="AI/Bot Mode">
+          <span class="slider"></span>
+        </span>
+        <strong>AI/Bot Mode</strong>
+      </label>
+
+    <div class="status-bot">
+      <p id="mensagem" role="status">Carregando...</p>
+      <p id="alerta" class="alerta" hidden></p>
+    </div>
+  </section>
+</div>
+
+<div class="grade-2 painel-grade">
+  <section class="card">
+    <h2>Partida</h2>
+    <div class="fase-linha">
+      <span id="fase" class="pill" data-fase="parado">Parado</span>
+      <span id="contagem" class="muted"></span>
+    </div>
+    <div class="metricas">
+      <div><span>Tempo</span><strong id="tempo">0s</strong></div>
+      <div><span>Saltos</span><strong id="saltos">0</strong></div>
+      <div><span>Abaixadas</span><strong id="abaixadas">0</strong></div>
+      <div><span>Melhor partida</span><strong id="melhor">—</strong></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Prévia do que o bot enxerga</h2>
+    <p class="muted">Clique em "Ver o que o bot enxerga", à direita do jogo, depois de calibrar. A linha vermelha deve passar pela frente do dinossauro.</p>
+    <figure class="previa" id="previa" hidden>
+      <img id="previa-imagem" alt="Captura da área do jogo com as zonas de leitura do bot">
+      <figcaption id="previa-legenda"></figcaption>
+    </figure>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/jogar.js') }}"></script>{% endblock %}

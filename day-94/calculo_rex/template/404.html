@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Página não encontrada{% endblock %}
+{% block conteudo %}
+<section class="cabecalho-pagina card" style="margin-top:40px">
+  <h1>Erro <span class="gradiente">404</span></h1>
+  <p>Essa página não existe. O dinossauro não encontrou o caminho.</p>
+  <div class="acoes"><a class="btn btn-primario" href="{{ url_for('web.inicio') }}">Voltar ao início</a></div>
+</section>
+{% endblock %}

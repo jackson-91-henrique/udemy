@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titulo %}Início{% endblock %}
+{% block conteudo %}
+<section class="hero">
+  <div>
+    <span class="selo">Visão computacional · Python · GUI Automation</span>
+    <h1>Rex <span class="gradiente">Automatizado</span></h1>
+    <p class="lead">Um bot que <strong>enxerga a tela</strong>, lê os pixels do Jogo do Dinossauro do Google e decide sozinho quando pular ou abaixar. Jogo, calibração e bot ficam todos na mesma página.</p>
+    <div class="acoes">
+      <a class="btn btn-primario" href="{{ url_for('web.jogar') }}">Jogar com o bot</a>
+      <a class="btn btn-secundario" href="{{ url_for('web.jogar') }}#calibracao">Calibrar a tela</a>
+    </div>
+  </div>
+  <figure class="hero-foto">
+    <img src="{{ url_for('static', filename='fotos/detecao-visual.png') }}" alt="Quadro do jogo com as zonas de detecção do bot">
+    <figcaption>Zonas de leitura: verde = pular, amarelo = abaixar, vermelho = frente do dinossauro.</figcaption>
+  </figure>
+</section>
+
+<section class="stats">
+  <article class="card stat"><span>Partidas</span><strong data-stat="total">0</strong></article>
+  <article class="card stat"><span>Melhor duração</span><strong data-stat="melhor_duracao">0s</strong></article>
+  <article class="card stat"><span>Duração média</span><strong data-stat="media_duracao">0s</strong></article>
+  <article class="card stat"><span>Máximo de saltos</span><strong data-stat="maximo_saltos">0</strong></article>
+</section>
+
+<section class="secao">
+  <h2>Como funciona</h2>
+  <div class="grade-3">
+    <article class="card">
+      <span class="num">1</span>
+      <h3>Enxerga</h3>
+      <p class="muted">Captura a área do jogo, transforma o quadro em tons de cinza e isola os obstáculos com Pillow.</p>
+    </article>
+    <article class="card">
+      <span class="num">2</span>
+      <h3>Decide</h3>
+      <p class="muted">Mede a distância do obstáculo mais próximo e a velocidade do cenário para escolher o momento exato do pulo.</p>
+    </article>
+    <article class="card">
+      <span class="num">3</span>
+      <h3>Age</h3>
+      <p class="muted">Aperta a barra de espaço ou segura a seta para baixo com pyautogui, e reinicia a partida sozinho.</p>
+    </article>
+  </div>
+</section>
+
+<section class="secao card destaque">
+  <h2>AI/Bot Mode ligado ou desligado</h2>
+  <p class="muted"><strong>Ligado:</strong> o bot joga pela sua tela. <strong>Desligado:</strong> modo manual, você joga com a barra de espaço. A página Jogar mostra o estado em tempo real.</p>
+  <div class="acoes"><a class="btn btn-secundario" href="{{ url_for('web.jogar') }}">Ir para o jogo</a></div>
+</section>
+{% endblock %}

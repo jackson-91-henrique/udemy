@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Histórico{% endblock %}
+{% block conteudo %}
+<section class="cabecalho-pagina">
+  <h1>Histórico de <span class="gradiente">partidas</span></h1>
+  <p>Cada partida jogada pelo bot é registrada automaticamente.</p>
+</section>
+
+<section class="stats">
+  <article class="card stat"><span>Partidas</span><strong data-stat="total">0</strong></article>
+  <article class="card stat"><span>Melhor duração</span><strong data-stat="melhor_duracao">0s</strong></article>
+  <article class="card stat"><span>Duração média</span><strong data-stat="media_duracao">0s</strong></article>
+  <article class="card stat"><span>Máximo de saltos</span><strong data-stat="maximo_saltos">0</strong></article>
+</section>
+
+<section class="card secao">
+  <div class="ferramentas">
+    <button id="atualizar" class="btn btn-secundario">Atualizar</button>
+    <button id="apagar" class="btn btn-perigo">Apagar histórico</button>
+  </div>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead>
+        <tr><th>ID</th><th>Início</th><th>Duração</th><th>Saltos</th><th>Abaixadas</th></tr>
+      </thead>
+      <tbody id="corpo-tabela"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/historico.js') }}"></script>{% endblock %}
