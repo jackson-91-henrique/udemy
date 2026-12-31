@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_componentes.html" import cartao_foguete with context %}
+{% block titulo %}Foguetes{% endblock %}
+{% block descricao %}Fichas técnicas dos foguetes e o histórico de cada modelo nos dados de lançamento.{% endblock %}
+
+{% block conteudo %}
+<section class="container pagina-titulo">
+  <h1>Foguetes</h1>
+  <p>Fichas técnicas dos modelos e o histórico de cada um nos dados de lançamento.</p>
+</section>
+
+<section class="container">
+  <nav class="abas" aria-label="Filtrar por status">
+    <a href="{{ url_for('web.foguetes') }}" {% if not status %}aria-current="page"{% endif %}>Todos ({{ contagem.todos }})</a>
+    {% for opcao in opcoes_status %}
+    <a href="{{ url_for('web.foguetes', status=opcao) }}" {% if status == opcao %}aria-current="page"{% endif %}>{{ opcao }} ({{ contagem[opcao] }})</a>
+    {% endfor %}
+  </nav>
+
+  <div class="grade-foguetes">
+    {% for modelo in modelos %}{{ cartao_foguete(modelo, estatisticas[modelo.slug]) }}{% endfor %}
+  </div>
+</section>
+{% endblock %}

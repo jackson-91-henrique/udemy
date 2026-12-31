@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_componentes.html" import status_pill, tabela_lancamentos with context %}
+{% block titulo %}{{ modelo.nome }}{% endblock %}
+{% block descricao %}{{ modelo.descricao }}{% endblock %}
+
+{% block conteudo %}
+<section class="container ficha" style="--cor: {{ modelo.cor }}">
+  <div class="ficha__figura">
+    <img src="{{ url_for('static', filename='fotos/' ~ modelo.imagem) }}" alt="Ilustração do foguete {{ modelo.nome }} em proporção real" width="480" height="860">
+  </div>
+
+  <div class="ficha__info">
+    <p class="migalhas"><a href="{{ url_for('web.foguetes') }}">Foguetes</a> / {{ modelo.nome }}</p>
+    <h1>{{ modelo.nome }}</h1>
+    <p class="ficha__fabricante">{{ modelo.fabricante }}, {{ modelo.pais }} {{ status_pill(modelo.status) }}</p>
+    <p class="ficha__descricao">{{ modelo.descricao }}</p>
+
+    <h2 class="titulo-secundario">Ficha técnica</h2>
+    <dl class="ficha__dados">
+      <div><dt>Altura</dt><dd>{{ modelo.altura_m|metros }}</dd></div>
+      <div><dt>Diâmetro</dt><dd>{{ modelo.diametro_m|metros }}</dd></div>
+      <div><dt>Massa total</dt><dd>{{ modelo.massa_kg|kg }}</dd></div>
+      <div><dt>Empuxo na decolagem</dt><dd>{% if modelo.empuxo_kn %}{{ modelo.empuxo_kn|numero }} kN{% else %}—{% endif %}</dd></div>
+      <div><dt>Carga útil em órbita baixa</dt><dd>{{ modelo.carga_util_leo_kg|kg }}</dd></div>
+      <div><dt>Estágios</dt><dd>{{ modelo.estagios or '—' }}</dd></div>
+    </dl>
+
+    <h2 class="titulo-secundario">Histórico nos dados</h2>
+    <dl class="ficha__dados">
+      <div><dt>Lançamentos</dt><dd>{{ est.total|numero }}</dd></div>
+      <div><dt>Com sucesso</dt><dd>{{ est.sucessos|numero }} ({{ est.taxa_sucesso_pct|percentual }})</dd></div>
+      <div><dt>Primeiro registro</dt><dd>{{ est.primeiro|data }}</dd></div>
+      <div><dt>Último registro</dt><dd>{{ est.ultimo|data }}</dd></div>
+    </dl>
+    <p class="nota">Os valores técnicos são aproximados e podem variar entre versões do foguete. Quando não há um valor confiável, aparece um traço (—).</p>
+  </div>
+</section>
+
+<section class="container secao">
+  <div class="secao__cabecalho">
+    <h2>Últimos lançamentos deste foguete</h2>
+    <a href="{{ url_for('web.lancamentos', foguete=modelo.slug) }}">Ver todos os lançamentos</a>
+  </div>
+  {{ tabela_lancamentos(recentes) }}
+</section>
+{% endblock %}

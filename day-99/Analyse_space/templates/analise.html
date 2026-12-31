@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% set meses_nome = {'Jan': 'janeiro', 'Fev': 'fevereiro', 'Mar': 'março', 'Abr': 'abril', 'Mai': 'maio', 'Jun': 'junho', 'Jul': 'julho', 'Ago': 'agosto', 'Set': 'setembro', 'Out': 'outubro', 'Nov': 'novembro', 'Dez': 'dezembro'} %}
+{% block titulo %}Análise{% endblock %}
+{% block descricao %}Gráficos e tabelas da corrida espacial, de {{ dados.resumo.primeiro_ano }} a {{ dados.resumo.ultimo_ano }}.{% endblock %}
+
+{% block conteudo %}
+<section class="container pagina-titulo">
+  <h1>Análise da corrida espacial</h1>
+  <p>Gráficos e tabelas com todos os lançamentos de {{ dados.resumo.primeiro_ano }} a {{ dados.resumo.ultimo_ano }}, respondendo às perguntas do enunciado do curso.</p>
+</section>
+
+<section class="container indicadores" aria-label="Números gerais">
+  <div class="indicador">
+    <span class="indicador__valor">{{ dados.resumo.total_lancamentos|numero }}</span>
+    <span class="indicador__rotulo">lançamentos</span>
+  </div>
+  <div class="indicador">
+    <span class="indicador__valor">{{ dados.resumo.taxa_sucesso_pct|percentual }}</span>
+    <span class="indicador__rotulo">com sucesso</span>
+  </div>
+  <div class="indicador">
+    <span class="indicador__valor">{{ dados.resumo.organizacoes|numero }}</span>
+    <span class="indicador__rotulo">organizações</span>
+  </div>
+  <div class="indicador">
+    <span class="indicador__valor">{{ dados.resumo.paises|numero }}</span>
+    <span class="indicador__rotulo">países</span>
+  </div>
+</section>
+
+<section class="container" aria-label="Gráficos">
+  <p class="aviso-graficos" data-aviso-graficos hidden></p>
+  <div class="grade-graficos">
+    <figure class="painel">
+      <figcaption>Organizações com mais lançamentos</figcaption>
+      <div class="grafico"><canvas id="grafico-organizacoes" role="img" aria-label="Barras com as dez organizações que mais lançaram foguetes"></canvas></div>
+    </figure>
+
+    <figure class="painel">
+      <figcaption>Países com mais lançamentos</figcaption>
+      <div class="grafico"><canvas id="grafico-paises" role="img" aria-label="Barras com os dez países que mais lançaram foguetes"></canvas></div>
+    </figure>
+
+    <figure class="painel painel--largo">
+      <figcaption>Lançamentos por ano: total, EUA e bloco soviético</figcaption>
+      <div class="grafico"><canvas id="grafico-anos" role="img" aria-label="Linhas com o número de lançamentos por ano, no total, dos EUA e do bloco soviético"></canvas></div>
+    </figure>
+
+    <figure class="painel">
+      <figcaption>Percentual de falhas por ano</figcaption>
+      <div class="grafico"><canvas id="grafico-falhas" role="img" aria-label="Linha com o percentual de lançamentos com falha em cada ano"></canvas></div>
+    </figure>
+
+    <figure class="painel">
+      <figcaption>Preço médio por lançamento, em US$ milhões</figcaption>
+      <div class="grafico"><canvas id="grafico-precos" role="img" aria-label="Linha com o preço médio de cada lançamento por ano"></canvas></div>
+    </figure>
+
+    <figure class="painel painel--largo">
+      <figcaption>Lançamentos por mês do ano</figcaption>
+      <div class="grafico"><canvas id="grafico-meses" role="img" aria-label="Barras com o total de lançamentos em cada mês do ano, de 1957 a 2026"></canvas></div>
+    </figure>
+  </div>
+</section>
+
+<section class="container secao" aria-labelledby="leitura-titulo">
+  <div class="secao__cabecalho">
+    <h2 id="leitura-titulo">O que os dados mostram</h2>
+  </div>
+  <div class="texto-analise">
+    <p><strong>Quem lança mais.</strong> A {{ dados.top_organizacoes[0].nome }} soma {{ dados.top_organizacoes[0].lancamentos|numero }} lançamentos, {{ (dados.top_organizacoes[0].lancamentos / dados.top_organizacoes[1].lancamentos)|numero(1) }} vezes o total da segunda colocada, a {{ dados.top_organizacoes[1].nome }}, com {{ dados.top_organizacoes[1].lancamentos|numero }}.</p>
+
+    <p><strong>Quem lidera em cada período.</strong> Nas décadas de 1960 a 1980, a liderança ficou com a RVSN USSR. Nos anos 2020, a {{ dados.lideres_por_decada[-1].organizacao }} lidera com {{ dados.lideres_por_decada[-1].lancamentos|numero }} lançamentos até {{ dados.resumo.ultimo_ano }}.</p>
+
+    <p><strong>Custo.</strong> Os preços existem só para os lançamentos dos dados originais, até agosto de 2020. A média caiu de {{ dados.precos_por_decada[3].media|milhoes(0) }} nos anos 1980 para {{ dados.precos_por_decada[6].media|milhoes(0) }} nos anos 2010. A média dos anos 1970 vem de apenas {{ dados.precos_por_decada[2].valores|numero }} valores, então não deve ser lida sozinha.</p>
+
+    <p><strong>Segurança.</strong> A taxa de falhas caiu de {{ dados.falhas_por_decada[0].taxa_pct|percentual }} nos anos 1950 para {{ dados.falhas_por_decada[2].taxa_pct|percentual }} nos anos 1970. Entre os anos 1980 e 2010, ficou entre {{ dados.falhas_por_decada[3:7]|map(attribute='taxa_pct')|min|percentual }} e {{ dados.falhas_por_decada[3:7]|map(attribute='taxa_pct')|max|percentual }}. Nos anos 2020, a taxa é de {{ dados.falhas_por_decada[-1].taxa_pct|percentual }}.</p>
+
+    <p class="nota"><strong>Cuidado com a comparação dos anos 2020.</strong> Os dados de 2020 a 2026 vêm do GCAT e do tracker, que contam só lançamentos orbitais. Os dados originais, até agosto de 2020, também incluem voos suborbitais e testes, que costumam falhar mais. Por isso, a queda da taxa nos anos 2020 não deve ser lida como prova de maior segurança sem essa ressalva. Veja a página Sobre.</p>
+
+    <p><strong>Meses.</strong> {{ meses_nome[dados.meses.mes_maior]|capitalize }} é o mês com mais lançamentos ({{ dados.meses.mes_maior_total|numero }}). {{ meses_nome[dados.meses.mes_menor]|capitalize }} é o que tem menos ({{ dados.meses.mes_menor_total|numero }}). Os dados não trazem o motivo dessa diferença.</p>
+
+    <p><strong>EUA e bloco soviético.</strong> Nas décadas de 1960 a 1980, o bloco soviético (Rússia e Cazaquistão) lançou mais que os EUA. A partir dos anos 1990, os EUA lançam mais em todas as décadas seguintes.</p>
+  </div>
+</section>
+
+<section class="container secao" aria-labelledby="lideres-titulo">
+  <div class="secao__cabecalho">
+    <h2 id="lideres-titulo">Quem lidera, por período</h2>
+  </div>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead>
+        <tr><th scope="col">Período</th><th scope="col">Organização</th><th scope="col" class="numero">Lançamentos</th></tr>
+      </thead>
+      <tbody>
+        {% for linha in dados.lideres_por_decada %}
+        <tr>
+          <th scope="row">{{ linha.periodo }}</th>
+          <td>{{ linha.organizacao }}</td>
+          <td class="numero">{{ linha.lancamentos|numero }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="container secao" aria-labelledby="blocos-titulo">
+  <div class="secao__cabecalho">
+    <h2 id="blocos-titulo">EUA e bloco soviético, por período</h2>
+  </div>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead>
+        <tr><th scope="col">Período</th><th scope="col" class="numero">EUA</th><th scope="col" class="numero">Bloco soviético</th><th scope="col" class="numero">Falhas</th></tr>
+      </thead>
+      <tbody>
+        {% for linha in dados.blocos_por_decada %}
+        {% set falhas = dados.falhas_por_decada[loop.index0] %}
+        <tr>
+          <th scope="row">{{ linha.periodo }}</th>
+          <td class="numero">{{ linha.eua|numero }}</td>
+          <td class="numero">{{ linha.urss|numero }}</td>
+          <td class="numero">{{ falhas.falhas|numero }} de {{ falhas.lancamentos|numero }} ({{ falhas.taxa_pct|percentual }})</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="container secao" aria-labelledby="gastos-titulo">
+  <div class="secao__cabecalho">
+    <h2 id="gastos-titulo">Gastos declarados por organização</h2>
+  </div>
+  <p>Considera só os lançamentos com preço informado, que existem apenas nos dados originais. Valores em US$ milhões.</p>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead>
+        <tr><th scope="col">Organização</th><th scope="col" class="numero">Total</th><th scope="col" class="numero">Média por lançamento</th></tr>
+      </thead>
+      <tbody>
+        {% for linha in dados.gastos_top10 %}
+        <tr>
+          <th scope="row">{{ linha.nome }}</th>
+          <td class="numero">{{ linha.total_milhoes|numero(1) }}</td>
+          <td class="numero">{{ linha.media_por_lancamento|numero(1) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script id="dados-analise" type="application/json">{{ dados|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" defer></script>
+<script src="{{ url_for('static', filename='js/analise.js') }}" defer></script>
+{% endblock %}

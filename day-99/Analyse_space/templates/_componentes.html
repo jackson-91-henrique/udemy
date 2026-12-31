@@ -1,0 +1,65 @@
+{% macro status_pill(status) -%}
+<span class="pill pill--{{ 'ativo' if status == 'Ativo' else ('teste' if status == 'Em testes' else 'aposentado') }}">{{ status }}</span>
+{%- endmacro %}
+
+{% macro resultado_pill(resultado) -%}
+{%- set mapa = {
+  'Success': ('sucesso', 'Sucesso'),
+  'Failure': ('falha', 'Falha'),
+  'Partial Failure': ('parcial', 'Falha parcial'),
+  'Prelaunch Failure': ('falha', 'Falha antes do lançamento')
+} -%}
+{%- set item = mapa.get(resultado, ('neutro', resultado)) -%}
+<span class="pill pill--resultado-{{ item[0] }}">{{ item[1] }}</span>
+{%- endmacro %}
+
+{% macro cartao_foguete(modelo, est) -%}
+<article class="cartao-foguete" style="--cor: {{ modelo.cor }}">
+  <div class="cartao-foguete__figura">
+    <img src="{{ url_for('static', filename='fotos/' ~ modelo.imagem) }}" alt="" width="480" height="860" loading="lazy">
+  </div>
+  <div class="cartao-foguete__corpo">
+    <div class="cartao-foguete__topo">
+      <h3><a href="{{ url_for('web.foguete', slug=modelo.slug) }}">{{ modelo.nome }}</a></h3>
+      {{ status_pill(modelo.status) }}
+    </div>
+    <p class="cartao-foguete__fabricante">{{ modelo.fabricante }}, {{ modelo.pais }}</p>
+    <dl class="specs">
+      <div><dt>Altura</dt><dd>{{ modelo.altura_m|metros }}</dd></div>
+      <div><dt>Carga útil em órbita baixa</dt><dd>{{ modelo.carga_util_leo_kg|kg }}</dd></div>
+      <div><dt>Lançamentos nos dados</dt><dd>{{ est.total|numero }}</dd></div>
+    </dl>
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro tabela_lancamentos(itens) -%}
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th scope="col">Data</th>
+        <th scope="col">Missão</th>
+        <th scope="col">Foguete</th>
+        <th scope="col">Organização</th>
+        <th scope="col">Local</th>
+        <th scope="col">Resultado</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in itens %}
+      <tr>
+        <td class="nowrap"><time datetime="{{ item.data.date().isoformat() }}">{{ item.data|data }}</time></td>
+        <td>{{ item.missao }}</td>
+        <td>{% if item.modelo %}<a href="{{ url_for('web.foguete', slug=item.modelo.slug) }}">{{ item.foguete }}</a>{% else %}{{ item.foguete }}{% endif %}</td>
+        <td>{{ item.organizacao }}</td>
+        <td>{{ item.local }}</td>
+        <td>{{ resultado_pill(item.status_missao) }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">Nenhum lançamento encontrado.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{%- endmacro %}

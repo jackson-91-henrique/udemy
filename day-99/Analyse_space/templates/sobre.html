@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block titulo %}Fontes e métodos{% endblock %}
+{% block descricao %}De onde vêm os dados, como foram combinados e quais são as limitações.{% endblock %}
+
+{% block conteudo %}
+<section class="container pagina-titulo">
+  <h1>Fontes e métodos</h1>
+  <p>O site junta três fontes de lançamentos e um catálogo de foguetes. Esta página explica de onde vem cada número e o que deve ser levado em conta ao interpretá-lo.</p>
+</section>
+
+<section class="container secao">
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead>
+        <tr><th scope="col">Período</th><th scope="col">Fonte</th><th scope="col">Licença</th><th scope="col">O que contém</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="nowrap">até 7/8/2020</td>
+          <td><a href="https://nextspaceflight.com/launches/past/" rel="noopener">nextspaceflight.com</a>, via dados do curso</td>
+          <td>Uso educacional</td>
+          <td>Lançamentos com preço, organizações e resultados. Inclui voos suborbitais e testes.</td>
+        </tr>
+        <tr>
+          <td class="nowrap">8/8/2020 a 31/12/2024</td>
+          <td><a href="https://planet4589.org/space/gcat/" rel="noopener">GCAT</a>, de Jonathan McDowell, espelho de 17/3/2026</td>
+          <td>CC-BY-4.0</td>
+          <td>Lançamentos orbitais e de espaço profundo. Cada lançamento aparece uma vez.</td>
+        </tr>
+        <tr>
+          <td class="nowrap">1/1/2025 a 27/12/2026</td>
+          <td><a href="https://jackson-the-pope.github.io/launch-index/" rel="noopener">LEO Launch Cost &amp; Cadence Index</a>, de Jackson Pope, que usa o GCAT</td>
+          <td>MIT</td>
+          <td>Lançamentos orbitais já padronizados por provedor, foguete, país e resultado.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="container secao secao--texto">
+  <h2>Como os dados foram combinados</h2>
+  <p>Os dados do curso terminam em agosto de 2020. A partir daí, usei o GCAT até 2024 e o tracker de 2025 a 2026. O script <code>docs/ferramentas/construir_lancamentos.py</code> faz essa junção e gera o arquivo que o site lê. Ele é reproduzível: basta rodá-lo de novo com as fontes da pasta <code>docs/fontes</code>.</p>
+  <p>O GCAT repete o mesmo lançamento para cada satélite transportado. Por isso, cada lançamento é contado uma vez, pelo código do lançamento. Os nomes de provedores, sítios e países seguem as tabelas de tradução do próprio tracker, que são de licença MIT, com aviso de licença incluído no arquivo.</p>
+  <p>Cada modelo de foguete é ligado aos lançamentos pelo nome do veículo. Por exemplo, Falcon 9 reúne Falcon 9 Block 5, Block 3 e v1.1.</p>
+</section>
+
+<section class="container secao secao--texto">
+  <h2>Limitações</h2>
+  <p><strong>Dados de anos diferentes, contagens diferentes.</strong> Os dados originais incluem voos suborbitais e testes. Os dados de 2020 em diante contam só lançamentos orbitais. Por isso, a taxa de falhas dos anos 2020 não deve ser comparada diretamente com décadas anteriores.</p>
+  <p><strong>Preços.</strong> Só os dados originais têm o preço do lançamento. Os dados novos não trazem preço, então a série de preços termina em 2020.</p>
+  <p><strong>Ficha técnica.</strong> Os valores técnicos dos foguetes são aproximados, arredondados e podem variar entre versões. Quando não tenho um valor confiável, deixo um traço. Confira nas fontes oficiais antes de usar em trabalho formal.</p>
+  <p><strong>Ilustrações.</strong> As imagens dos foguetes são desenhos feitos por código, em proporção real entre altura e diâmetro. Não são fotografias. Para usar fotos, basta trocar os arquivos da pasta <code>static/fotos/foguetes</code>.</p>
+  <p><strong>Sítios e países.</strong> Alguns sítios de lançamento aparecem com o código do catálogo original, quando não há um nome conhecido para eles.</p>
+</section>
+
+<section class="container secao secao--texto">
+  <h2>Números desta base</h2>
+  <p>{{ resumo.total_lancamentos|numero }} lançamentos de {{ resumo.primeiro_ano }} a {{ resumo.ultimo_ano }}, de {{ resumo.organizacoes|numero }} organizações e {{ resumo.paises|numero }} países. Há {{ total_modelos }} modelos de foguete com ficha técnica.</p>
+</section>
+{% endblock %}

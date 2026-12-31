@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_componentes.html" import cartao_foguete, tabela_lancamentos with context %}
+
+{% block conteudo %}
+<section class="hero">
+  <div class="container hero__grade">
+    <div class="hero__texto">
+      <h1>Foguetes e lançamentos espaciais, de 1957 a 2026.</h1>
+      <p class="hero__apoio">Fichas técnicas de {{ modelos|length }} foguetes e {{ resumo.resumo.total_lancamentos|numero }} lançamentos com resultado, em gráficos e tabelas que você pode pesquisar.</p>
+      <div class="hero__acoes">
+        <a class="btn btn--primario" href="{{ url_for('web.foguetes') }}">Ver os foguetes</a>
+        <a class="btn btn--contorno" href="{{ url_for('web.lancamentos') }}">Buscar lançamentos</a>
+      </div>
+    </div>
+    <figure class="hero__figura">
+      <img src="{{ url_for('static', filename='img/hero-lancamento.svg') }}" alt="Foguete subindo da plataforma de lançamento sob um céu noturno com estrelas" width="1600" height="900">
+    </figure>
+  </div>
+</section>
+
+<section class="container telemetria" aria-label="Números da base">
+  <div class="telemetria__item">
+    <span class="telemetria__valor">{{ resumo.resumo.total_lancamentos|numero }}</span>
+    <span class="telemetria__rotulo">lançamentos registrados</span>
+  </div>
+  <div class="telemetria__item">
+    <span class="telemetria__valor">{{ resumo.resumo.taxa_sucesso_pct|percentual }}</span>
+    <span class="telemetria__rotulo">com sucesso</span>
+  </div>
+  <div class="telemetria__item">
+    <span class="telemetria__valor">{{ resumo.resumo.paises|numero }}</span>
+    <span class="telemetria__rotulo">países com lançamentos</span>
+  </div>
+  <div class="telemetria__item">
+    <span class="telemetria__valor">{{ resumo.resumo.lancamentos_ultimo_ano|numero }}</span>
+    <span class="telemetria__rotulo">lançamentos em {{ resumo.resumo.ultimo_ano }}</span>
+  </div>
+</section>
+
+<section class="container secao" aria-labelledby="destaques-titulo">
+  <div class="secao__cabecalho">
+    <h2 id="destaques-titulo">Foguetes em operação com mais voos</h2>
+    <a href="{{ url_for('web.foguetes') }}">Todos os foguetes</a>
+  </div>
+  <div class="grade-foguetes">
+    {% for modelo in destaques %}{{ cartao_foguete(modelo, estatisticas[modelo.slug]) }}{% endfor %}
+  </div>
+</section>
+
+<section class="container secao" aria-labelledby="ultimos-titulo">
+  <div class="secao__cabecalho">
+    <h2 id="ultimos-titulo">Últimos lançamentos</h2>
+    <a href="{{ url_for('web.lancamentos') }}">Ver todos</a>
+  </div>
+  {{ tabela_lancamentos(ultimos) }}
+</section>
+
+<section class="container secao secao--duas-colunas" aria-labelledby="corrida-titulo">
+  <div>
+    <h2 id="corrida-titulo">A corrida espacial em números</h2>
+    <p>Desde {{ resumo.resumo.primeiro_ano }}, {{ resumo.top_organizacoes[0].nome }} é a organização com mais lançamentos, com {{ resumo.top_organizacoes[0].lancamentos|numero }} registros. A taxa de sucesso geral é de {{ resumo.resumo.taxa_sucesso_pct|percentual }}.</p>
+    <p>Os gráficos da análise mostram como a frequência, o preço e o risco mudaram ao longo das décadas.</p>
+    <a class="btn btn--contorno" href="{{ url_for('web.analise') }}">Ver a análise</a>
+  </div>
+  <div>
+    <h3 class="titulo-secundario">Taxa de falhas por década</h3>
+    <dl class="lista-decadas">
+      {% for linha in resumo.falhas_por_decada %}
+      <div><dt>{{ linha.periodo }}</dt><dd>{{ linha.taxa_pct|percentual }} <span class="nota">de {{ linha.lancamentos|numero }}</span></dd></div>
+      {% endfor %}
+    </dl>
+  </div>
+</section>
+{% endblock %}

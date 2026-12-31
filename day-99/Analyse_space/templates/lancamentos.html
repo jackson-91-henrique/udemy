@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_componentes.html" import tabela_lancamentos with context %}
+{% block titulo %}Lançamentos{% endblock %}
+{% block descricao %}Pesquise lançamentos espaciais por missão, foguete, organização, local, ano e resultado.{% endblock %}
+
+{% block conteudo %}
+<section class="container pagina-titulo">
+  <h1>Lançamentos</h1>
+  <p>Pesquise por missão, foguete, organização ou local. Filtre por ano, resultado e modelo.</p>
+</section>
+
+<section class="container">
+  <form class="filtros" method="get" action="{{ url_for('web.lancamentos') }}">
+    <div class="campo campo--largo">
+      <label for="q">Buscar</label>
+      <input id="q" name="q" type="search" value="{{ filtros.q }}" placeholder="Ex.: Starlink, Artemis, Cape Canaveral">
+    </div>
+    <div class="campo">
+      <label for="ano_inicio">Ano inicial</label>
+      <input id="ano_inicio" name="ano_inicio" type="number" min="1957" max="2026" value="{{ filtros.ano_inicio or '' }}">
+    </div>
+    <div class="campo">
+      <label for="ano_fim">Ano final</label>
+      <input id="ano_fim" name="ano_fim" type="number" min="1957" max="2026" value="{{ filtros.ano_fim or '' }}">
+    </div>
+    <div class="campo">
+      <label for="resultado">Resultado</label>
+      <select id="resultado" name="resultado">
+        <option value="">Todos</option>
+        <option value="sucesso" {% if filtros.resultado == 'sucesso' %}selected{% endif %}>Com sucesso</option>
+        <option value="falha" {% if filtros.resultado == 'falha' %}selected{% endif %}>Com falha</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="foguete">Foguete</label>
+      <select id="foguete" name="foguete">
+        <option value="">Todos os foguetes</option>
+        {% for modelo in modelos %}
+        <option value="{{ modelo.slug }}" {% if filtros.foguete == modelo.slug %}selected{% endif %}>{{ modelo.nome }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="campo">
+      <label for="organizacao">Organização</label>
+      <select id="organizacao" name="organizacao">
+        <option value="">Todas</option>
+        {% for nome in organizacoes %}
+        <option value="{{ nome }}" {% if filtros.organizacao == nome %}selected{% endif %}>{{ nome }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filtros__acoes">
+      <button class="btn btn--primario" type="submit">Aplicar</button>
+      <a class="btn btn--texto" href="{{ url_for('web.lancamentos') }}">Limpar filtros</a>
+    </div>
+  </form>
+
+  <p class="resultado" aria-live="polite">{{ resultado.total|numero }} lançamento(s) encontrado(s). Página {{ resultado.pagina }} de {{ resultado.paginas }}.</p>
+
+  {{ tabela_lancamentos(resultado.itens) }}
+
+  <nav class="paginacao" aria-label="Paginação">
+    {% if resultado.pagina > 1 %}<a class="btn btn--contorno" href="{{ url_pagina(resultado.pagina - 1) }}">Página anterior</a>{% endif %}
+    {% if resultado.pagina < resultado.paginas %}<a class="btn btn--contorno" href="{{ url_pagina(resultado.pagina + 1) }}">Próxima página</a>{% endif %}
+  </nav>
+</section>
+{% endblock %}
